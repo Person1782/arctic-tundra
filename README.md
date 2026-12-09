@@ -1,64 +1,50 @@
-# Arctic tundra field atlas
+# A caribou calf at the river
 
-A ten-chapter, placeholder-only scrollytelling website set in an imagined river valley in the northern foothills of Alaska’s Brooks Range. One landscape supplies the opening, seasonal transition, field-study margin, cutaway surface, environmental line study, and closing.
+A wordless, illustrated Arctic tundra story. At dawn a calf follows its mother across a thawing valley. Smaller hoofprints follow larger ones through the willow. A ptarmigan watches the calf pass. At the river the mother waits on the far bank. The calf hesitates, tests the water with one hoof, wades across, and reunites with her at sunset.
 
-## Run locally
+Seven original gouache-style illustrations, a hand-drawn hoofprint sequence, and a soil cutaway carry the action. The valley and the animals’ journey are fictional. The setting draws on the northern Brooks Range foothills in Alaska. All visitor-facing text and accessibility labels are intentionally editorial placeholders.
 
-From this directory, run the following command, then visit [the local preview](http://127.0.0.1:4173/).
+## Run it locally
+
+Open `dist/index.html` in a current browser, or run the local server from this directory.
 
 ```sh
-python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
+npm start
 ```
 
-The finished site is already in `dist/`. No package installation is required. After editing chapter content or figure markup, use Node.js and Python 3 to regenerate and check it.
+The server uses Python 3 and serves [the local website](http://127.0.0.1:4173/). There are no package dependencies to install. To change the port, run `python3 -m http.server 4188 --bind 127.0.0.1 --directory dist`. After editing chapter text, templates, or plate markup, rebuild and validate the static page.
 
 ```sh
-node scripts/build.mjs
+npm run build
 python3 scripts/check-content.py
 ```
 
-## Edit the experience
+## Reading and interaction
 
-| File | Role |
+| Passage | On screen |
 | --- | --- |
-| `src/content.mjs` | Chapter text, interface labels, image descriptions, and spoken comparison values |
-| `dist/plates.js` | Specimen captions, accessible figure descriptions, diagram nodes, layer labels, and the community image slot |
-| `dist/assets/locator.svg` | Map geometry and the map’s embedded labels |
-| `scripts/build.mjs` | Produces semantic HTML with the complete story already present |
-| `dist/journey.js` | Scroll progress, manual comparison controls, motion preferences, navigation focus, and asset fallbacks |
-| `dist/style.css`, `dist/plates.css` | Typography, responsive composition, motion, and plate treatments |
+| Departure | The calf looks up at its mother at dawn. The following map locates the broad setting. |
+| Thaw | Native scroll or a keyboard-operable range blends two registered pictures of the same pair and river bend. |
+| Willow trail | Small hoofprints appear behind the mother's larger ones. The calf reaches the edge of the trail. The willow study opens on request. |
+| Wildlife encounter | A close view of the ptarmigan frames the passing calf’s legs. A field note contains an editable ecological diagram. |
+| Near bank | A full-width illustration establishes the distance between the calf and its mother. A caribou engraving opens from the adjacent note. |
+| Underfoot | The illustration’s ground edge becomes a root-bearing soil cross-section. |
+| Shared river | A quiet space reserves room for a community account and an appropriately credited contemporary image. |
+| The ford | Three distinct poses hold as the reader scrolls or moves the range: the calf waits, dips a hoof, and wades. An optional environmental study compares the riverbank illustration with an aligned ink rendering. |
+| Reunion | The calf touches muzzles with its mother as a small herd moves across the far ridge. |
 
-Use short titles of about 2–7 words and captions or callouts of 2–6 words. The reading column allows roughly 40–70 words per passage. The hero subtitle works best on one short line. Replace each meaningful accessible description with text that explains what the reader needs to perceive. Decorative images have empty alt attributes by design. The placeholder checker expects a placeholder-only prototype and will report completed editorial copy once that phase begins.
+A scroll-linked change follows scroll position in either direction. A sticky spread remains in view briefly while its frames advance. Opening a field note triggers a short fade. A manual range adjustment holds until its sequence leaves view. With reduced motion or JavaScript disabled, both thaw states and all three crossing frames appear as individually captioned illustrations. Each field note is a native HTML disclosure, accessible with Enter or Space. The chapter index also supports keyboard navigation. Desktop and portrait compositions use different framing to keep the animals’ actions visible.
 
-## Journey and interaction
+## Editing and publication
 
-Native scrolling sets each visual state. Scrolling back restores the earlier state. A sticky composition stays in view while the document continues moving. A scroll-linked change tracks position directly. A triggered animation plays once when an annotation enters view. Static plates and reading passages hold still.
+- Chapter passages, navigation text, range values, descriptions and headings live in `src/content.mjs`. Short headings (2–7 words), two-to-six-word annotations, and passages of roughly 35–65 words fit the reading columns. The cover subtitle should be one short line.
+- `scripts/build.mjs` emits the semantic HTML. `dist/trail.js` and `dist/plates.js` supply the inline vector art, tracking key, and field-note markup. The regional map has embedded labels in `dist/assets/locator.svg`.
+- `dist/journey.js` links native scrolling to the illustrations, respects reader-controlled comparisons, and restores chapter focus. The site loads its own art and fonts locally.
+- Before classroom use, replace every editorial placeholder, including accessible descriptions. Verify regional plant and animal details, the ecological relationships, and soil labels. The soil layers have no numerical depths. The two riverbank treatments show the same invented scene.
+- The contemporary community frame needs a verified image, context, permission, and credit. The supplied school rubric also calls for researched climate evidence, feedback-loop diagrams, scenario comparisons, solutions and MLA citations.
 
-| Transition | Continuity and focal change | Narrow-screen and reduced-motion treatment |
-| --- | --- | --- |
-| Opening to locator | The near bank shifts against the ridge. The map enters over the sky on a sheet that fades out along its lower edge. | The portrait crop follows the bend. The map sits below the text. Reduced motion keeps the opening steady. |
-| Locator to seasons | The sheet clears to the same valley in winter. The fixed ridge and river geometry anchor the thaw. | The range supports touch and arrow keys. Reduced motion presents two labeled stills. |
-| Seasons to plants | The summer bank stays visible in the margin of the botanical plate. An engraved sprig takes visual focus. | Single-column text leads into the drawing. The label is always readable. |
-| Plants to animals | The page edge and terrain remain in place while the illustration changes from twig to caribou. | The plates keep their reading order. Annotation fades are omitted with reduced motion. |
-| Animals to ecology | The observation marker remains at the margin. Anonymous nodes and progressive lines demonstrate the diagram structure. | The diagram fits the page. All edges are drawn in the static version. |
-| Ecology to soil | The paper clears to the landscape. The near ground meets the clipped top of the root-bearing soil illustration and rises with the document. | The cutaway occupies the full width. Direct labels remain visible in every motion mode. |
-| Soil to community | The cutaway passes upward. Daylight returns in the shared margin beside the reserved editorial image space. | The credit and caption sit below the image slot. The plate holds still. |
-| Community to environmental change | The sheet clears to the original bend. A moving boundary reveals an aligned pen-and-wash study. | The range supports touch and keyboard adjustment. The static version shows both views with captions. |
-| Environmental change to closing | The line study withdraws. The viewpoint settles back to its opening scale and focal point. | The original portrait crop returns. Reduced motion shows the closing as a still. |
-
-The native ranges follow scroll progress until adjusted by the reader. Manual adjustments hold for as long as the chapter remains in view. Leaving the chapter resets that override. The chapter index supports keyboard selection and Escape. With JavaScript disabled, a separate native fragment index provides direct navigation and the comparisons appear as stills. The site has no external runtime dependencies. The opening image and its display font are preloaded. Seasonal variants, illustrations and captions lower in the story can load later.
-
-## Editorial work before classroom use
-
-- Replace chapter copy, labels, credits, image descriptions and other accessible text. The locator marks a broad region. The landscape is conceptual.
-- Verify the willow identification, caribou depiction, ecological connections, seasonal interpretation and soil profile with appropriate regional sources. The food web currently demonstrates structure. The layer illustration has no depth scale.
-- Supply a contemporary community image with permission, context, caption and credit. Source any measured environmental comparison separately. The current line study depicts the geometry of the opening artwork.
-- The supplied class PDF describes a researched presentation. Its title-page details, climate science, attribution evidence, two feedback-loop diagrams, scenario comparison, solutions and MLA references still require editorial work for a submission. The website currently implements the approved placeholder-only design.
-
-The [artwork notes](artwork-notes.md) record the built-in ImageGen prompts and landscape files. The [field plate notes](plates-notes.md) identify the artwork, scientific limits and replacement tasks. The [source notes](source-notes.md) record map provenance, font sources and included licenses.
+The [opening and ptarmigan notes](story-opening-art.md) and [ford sequence notes](story-sequence-art.md) record the built-in ImageGen prompts and files. [Field-plate notes](plates-notes.md) cover the supporting figures. [Source notes](source-notes.md) cover the sourced locator, typography and licenses.
 
 ## Verification
 
-Tested locally in Chromium at 1440 × 900, 1360 × 850, 390 × 844, 320 × 640, and a 640 × 320 rotation. Checks covered ten chapter targets, normal and reverse scrolling, keyboard opening and dismissal of the index, focus after chapter jumps, range endpoints, changing motion preferences while the page is open, disabled JavaScript, absent landscape and locator assets, and horizontal overflow. The static content check covers page text, accessible labels, embedded SVG text, local asset paths and fragment targets.
-
-Physical devices, Safari, Firefox, assistive screen-reader speech, and sustained frame rates on low-end hardware have not been tested. Scientific and cultural publication review remain open.
+Chromium checks cover the desktop spread, 390px and 320px portrait views, 640px landscape rotation, all ten story anchors, keyboard navigation, disclosure controls, forward and reverse scroll, both ranges, independent viewing of the three ford poses, reduced motion and disabled JavaScript. The placeholder check covers visitor-facing text, image descriptions, SVG labels, local file references and fragment targets. Physical-device, screen-reader, Safari and Firefox testing remain open.
