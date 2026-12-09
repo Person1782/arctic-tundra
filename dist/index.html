@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#c6cfc4"><title>[SITE_TITLE]</title>
+<link rel="icon" href="assets/atlas.svg" type="image/svg+xml"><link rel="preload" href="assets/landscape.webp" as="image" fetchpriority="high"><link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<noscript><style>.mast .index-trigger{display:none}</style></noscript><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="plates.css"><script type="module" src="journey.js"></script></head>
+<body><svg class="symbols" aria-hidden="true" focusable="false"><defs><symbol id="atlas-mark" viewBox="0 0 44 40"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m2 29 7-9 5 2 10-17 7 12 4-3 7 15"/><path d="m2 34 10-11 3 4 9-15 8 11 3-2 7 13"/><path d="m7 35 7-6 3 3 7-12 6 8 3-2 6 9"/></g></symbol><symbol id="menu-mark" viewBox="0 0 22 22"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 6h16M3 11h16M3 16h10"/></g></symbol><symbol id="close-mark" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol><symbol id="register-mark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="6.5"/><path d="M12 1v7m0 8v7M1 12h7m8 0h7"/></g><circle cx="12" cy="12" r="1.3" fill="currentColor"/></symbol><symbol id="compass-mark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.15"><circle cx="12" cy="12" r="9"/><path d="m16 7-2.6 6.5L7 17l3.5-6.3z"/></g><path d="m10.5 10.7 5.5-3.7-2.6 6.5z" fill="currentColor"/></symbol><symbol id="down-mark" viewBox="0 0 24 24"><path d="M12 3v16m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol></defs></svg>
+<a class="skip" href="#opening-heading">[SKIP_<wbr>TO_<wbr>STORY_<wbr>LABEL]</a>
+<div class="world" aria-hidden="true"><div class="world-camera"><img class="terrain" src="assets/landscape.webp" width="1774" height="887" alt="" fetchpriority="high"><img class="terrain near-bank" src="assets/landscape.webp" width="1774" height="887" alt=""><img class="terrain winter" data-src="assets/landscape-winter.webp" width="1774" height="887" alt=""><img class="terrain study" data-src="assets/landscape-study.webp" width="1774" height="887" alt=""></div></div>
+<header class="mast"><div class="mast-inner"><a class="brand" href="#opening" aria-label="[RETURN_TO_OPENING_LABEL]"><svg class="icon brand-icon" aria-hidden="true" focusable="false"><use href="#atlas-mark"/></svg><span>[FIELD_<wbr>ATLAS_<wbr>TITLE]</span></a><button class="index-trigger" popovertarget="chapter-index" aria-controls="chapter-index"><svg class="icon " aria-hidden="true" focusable="false"><use href="#menu-mark"/></svg><span>[CHAPTER_<wbr>INDEX]</span></button><noscript><a class="index-trigger index-fallback" href="#static-index"><svg class="icon " aria-hidden="true" focusable="false"><use href="#menu-mark"/></svg><span>[CHAPTER_<wbr>INDEX]</span></a></noscript></div></header>
+<nav class="index-panel" id="chapter-index" popover="auto" aria-label="[CHAPTER_NAVIGATION_LABEL]"><div class="index-title"><span>[CHAPTER_<wbr>INDEX_<wbr>HEADING]</span><button popovertarget="chapter-index" popovertargetaction="hide" aria-label="[CLOSE_CHAPTER_INDEX_LABEL]"><svg class="icon " aria-hidden="true" focusable="false"><use href="#close-mark"/></svg></button></div><ol><li><a href="#opening" data-index-link="opening" aria-current="location"><span class="index-mark" aria-hidden="true"></span>[HERO_<wbr>TITLE]</a></li><li><a href="#location" data-index-link="location"><span class="index-mark" aria-hidden="true"></span>[LOCATION_<wbr>HEADING]</a></li><li><a href="#seasons" data-index-link="seasons"><span class="index-mark" aria-hidden="true"></span>[SEASONS_<wbr>HEADING]</a></li><li><a href="#plants" data-index-link="plants"><span class="index-mark" aria-hidden="true"></span>[PLANT_<wbr>HEADING]</a></li><li><a href="#animals" data-index-link="animals"><span class="index-mark" aria-hidden="true"></span>[ANIMAL_<wbr>HEADING]</a></li><li><a href="#ecology" data-index-link="ecology"><span class="index-mark" aria-hidden="true"></span>[FOOD_<wbr>WEB_<wbr>HEADING]</a></li><li><a href="#ground" data-index-link="ground"><span class="index-mark" aria-hidden="true"></span>[BELOW_<wbr>GROUND_<wbr>HEADING]</a></li><li><a href="#community" data-index-link="community"><span class="index-mark" aria-hidden="true"></span>[COMMUNITY_<wbr>HEADING]</a></li><li><a href="#change" data-index-link="change"><span class="index-mark" aria-hidden="true"></span>[ENVIRONMENTAL_<wbr>CHANGE_<wbr>HEADING]</a></li><li><a href="#closing" data-index-link="closing"><span class="index-mark" aria-hidden="true"></span>[CLOSING_<wbr>HEADING]</a></li></ol></nav>
+<noscript><nav class="index-panel static-index" id="static-index" tabindex="-1" aria-label="[CHAPTER_NAVIGATION_LABEL]"><div class="index-title"><span>[CHAPTER_<wbr>INDEX_<wbr>HEADING]</span><a href="#opening" aria-label="[CLOSE_CHAPTER_INDEX_LABEL]"><svg class="icon " aria-hidden="true" focusable="false"><use href="#close-mark"/></svg></a></div><ol><li><a href="#opening">[HERO_<wbr>TITLE]</a></li><li><a href="#location">[LOCATION_<wbr>HEADING]</a></li><li><a href="#seasons">[SEASONS_<wbr>HEADING]</a></li><li><a href="#plants">[PLANT_<wbr>HEADING]</a></li><li><a href="#animals">[ANIMAL_<wbr>HEADING]</a></li><li><a href="#ecology">[FOOD_<wbr>WEB_<wbr>HEADING]</a></li><li><a href="#ground">[BELOW_<wbr>GROUND_<wbr>HEADING]</a></li><li><a href="#community">[COMMUNITY_<wbr>HEADING]</a></li><li><a href="#change">[ENVIRONMENTAL_<wbr>CHANGE_<wbr>HEADING]</a></li><li><a href="#closing">[CLOSING_<wbr>HEADING]</a></li></ol></nav></noscript>
+<main><section class="beat hero landscape-beat" data-beat="opening" id="opening" aria-labelledby="opening-heading"><div class="hero-landscape" role="img" aria-label="[OPENING_LANDSCAPE_DESCRIPTION]"></div><div class="hero-intro"><div class="eyebrow"><svg class="icon " aria-hidden="true" focusable="false"><use href="#register-mark"/></svg><span>[BIOME_<wbr>LABEL]</span></div><h1 id="opening-heading" tabindex="-1">[HERO_TITLE]</h1><p>[HERO_SUBTITLE]</p></div><div class="hero-foot"><a class="scroll-cue" href="#location"><span class="circle-icon"><svg class="icon " aria-hidden="true" focusable="false"><use href="#down-mark"/></svg></span><span>[SCROLL_<wbr>INSTRUCTION]</span></a><div class="view-caption"><svg class="icon " aria-hidden="true" focusable="false"><use href="#compass-mark"/></svg><span>[LANDSCAPE_<wbr>CAPTION]</span></div></div></section>
+<section class="beat locator-beat" data-beat="location" id="location" aria-labelledby="location-heading"><div class="paper-mask"></div><div class="layout locator-layout"><div class="chapter-copy"><div class="eyebrow"><svg class="icon " aria-hidden="true" focusable="false"><use href="#compass-mark"/></svg><span>[GEOGRAPHY_<wbr>LABEL]</span></div><h2 id="location-heading" tabindex="-1">[LOCATION_<wbr>HEADING]</h2><p>[LOCATION_<wbr>BODY]</p></div><figure class="locator-figure"><img src="assets/locator.svg" width="462" height="428" alt="[REGIONAL_LOCATOR_MAP_DESCRIPTION]" decoding="async"><figcaption><i aria-hidden="true"></i>[MAP_<wbr>REGION_<wbr>LABEL]</figcaption></figure></div></section>
+<section class="beat observation landscape-beat" data-beat="seasons" id="seasons" aria-labelledby="seasons-heading"><div class="observation-inner"><div class="observation-text"><div class="chapter-copy"><div class="eyebrow"><svg class="icon " aria-hidden="true" focusable="false"><use href="#register-mark"/></svg><span>[SEASONAL_<wbr>STUDY_<wbr>LABEL]</span></div><h2 id="seasons-heading" tabindex="-1">[SEASONS_<wbr>HEADING]</h2><p>[SEASONS_<wbr>BODY]</p></div></div><div class="observation-control"><div class="compare-control"><div class="range-labels" aria-hidden="true"><span>[WINTER_<wbr>LABEL]</span><span>[SUMMER_<wbr>LABEL]</span></div><input type="range" min="0" max="100" step="1" value="0" id="seasons-range" data-comparison="seasons" aria-label="[SEASON_COMPARISON_CONTROL_LABEL]" aria-valuetext="[WINTER_LABEL]" data-first="[WINTER_LABEL]" data-middle="[SEASONAL_TRANSITION_LABEL]" data-last="[SUMMER_LABEL]"></div></div></div><div class="still-pair"><figure><img loading="lazy" decoding="async" src="assets/landscape-winter.webp" width="1774" height="887" alt="[WINTER_LANDSCAPE_DESCRIPTION]"><figcaption>[WINTER_<wbr>LABEL]</figcaption></figure><figure><img loading="lazy" decoding="async" src="assets/landscape.webp" width="1774" height="887" alt="[SUMMER_LANDSCAPE_DESCRIPTION]"><figcaption>[SUMMER_<wbr>LABEL]</figcaption></figure></div></section>
+<section class="beat specimen specimen-plant" data-beat="plants" id="plants" aria-labelledby="plants-heading"><div class="layout sheet-layout"><div class="chapter-copy"><div class="eyebrow"><svg class="icon " aria-hidden="true" focusable="false"><use href="#register-mark"/></svg><span>[BOTANICAL_<wbr>STUDY_<wbr>LABEL]</span></div><h2 id="plants-heading" tabindex="-1">[PLANT_<wbr>HEADING]</h2><p>[PLANT_<wbr>ADAPTATION_<wbr>BODY]</p></div><div class="field-plate" data-plate="plant">
+  <figure class="fp-specimen fp-botanical">
+    <div class="fp-specimen-drawing">
+      <img src="./assets/willow-engraving.svg" width="490" height="340" loading="lazy" decoding="async" alt="[PLANT_ILLUSTRATION_ALT]">
+      <svg class="fp-annotation" aria-hidden="true" viewBox="0 0 490 340" preserveAspectRatio="none">
+        <path d="M304 201l40 48h102"/><circle cx="304" cy="201" r="2.7"/>
+      </svg>
+    </div>
+    <figcaption><span class="fp-name">[PLANT_NAME]</span><span class="fp-note">[PLANT_ADAPTATION_LABEL]</span></figcaption>
+  </figure></div></div></section>
+<section class="beat specimen specimen-animal" data-beat="animals" id="animals" aria-labelledby="animals-heading"><div class="layout sheet-layout"><div class="chapter-copy"><div class="eyebrow"><svg class="icon " aria-hidden="true" focusable="false"><use href="#register-mark"/></svg><span>[WILDLIFE_<wbr>STUDY_<wbr>LABEL]</span></div><h2 id="animals-heading" tabindex="-1">[ANIMAL_<wbr>HEADING]</h2><p>[ANIMAL_<wbr>ADAPTATION_<wbr>BODY]</p></div><div class="field-plate" data-plate="animal">
+  <figure class="fp-specimen fp-zoological">
+    <div class="fp-specimen-drawing">
+      <img src="./assets/fauna-engraving.webp" width="1080" height="720" loading="lazy" decoding="async" alt="[ANIMAL_ILLUSTRATION_ALT]">
+    </div>
+    <figcaption><span class="fp-name">[ANIMAL_NAME]</span><span class="fp-note">[ANIMAL_ADAPTATION_LABEL]</span></figcaption>
+  </figure></div></div></section>
+<section class="beat specimen specimen-web" data-beat="ecology" id="ecology" aria-labelledby="ecology-heading"><div class="layout sheet-layout"><div class="chapter-copy"><div class="eyebrow"><svg class="icon " aria-hidden="true" focusable="false"><use href="#register-mark"/></svg><span>[ECOLOGY_<wbr>STUDY_<wbr>LABEL]</span></div><h2 id="ecology-heading" tabindex="-1">[FOOD_<wbr>WEB_<wbr>HEADING]</h2><p>[FOOD_<wbr>WEB_<wbr>EXPLANATION]</p></div><div class="field-plate" data-plate="web">
+  <figure class="fp-web" aria-label="[ECOLOGICAL_DIAGRAM_LABEL]">
+    <div class="fp-web-stage">
+      <svg viewBox="0 0 480 288" aria-hidden="true">
+        <defs>
+          <pattern id="fp-node-hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(35)"><path d="M0 0v5" stroke="currentColor" stroke-width="1.4"/></pattern>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.5">
+          <path class="fp-edge fp-edge-first" pathLength="1" d="M94 123C108 104 168 66 225 62"/>
+          <path class="fp-edge fp-edge-second" pathLength="1" d="M255 62C312 67 352 97 382 123"/>
+          <path class="fp-edge fp-edge-third" pathLength="1" d="M94 146C134 200 169 217 222 226"/>
+          <path class="fp-edge fp-edge-fourth" pathLength="1" d="M382 146C358 181 316 210 254 226"/>
+        </g>
+        <g class="fp-node" transform="translate(240 61)">
+          <circle r="17"/><circle class="fp-node-ink" r="5"/>
+        </g>
+        <g class="fp-node" transform="translate(85 134)">
+          <circle r="17"/><path d="M-7 1q7-10 14-2M-7 6q7-10 14-2"/>
+        </g>
+        <g class="fp-node" transform="translate(392 134)">
+          <circle r="17"/><circle r="9" fill="url(#fp-node-hatch)"/>
+        </g>
+        <g class="fp-node" transform="translate(240 227)">
+          <circle r="17"/><circle r="8"/>
+        </g>
+      </svg>
+      <span class="fp-web-label fp-web-label-a">[WEB_NODE_A]</span>
+      <span class="fp-web-label fp-web-label-b">[WEB_NODE_B]</span>
+      <span class="fp-web-label fp-web-label-c">[WEB_NODE_C]</span>
+      <span class="fp-web-label fp-web-label-d">[WEB_NODE_D]</span>
+    </div>
+    <figcaption class="fp-note">[DIAGRAM_MOCKUP_LABEL]</figcaption>
+  </figure></div></div><div class="bank-rim" aria-hidden="true"></div></section>
+<section class="beat ground-beat" data-beat="ground" id="ground" aria-labelledby="ground-heading"><div class="layout ground-copy"><div class="chapter-copy"><div class="eyebrow"><svg class="icon " aria-hidden="true" focusable="false"><use href="#register-mark"/></svg><span>[SOIL_<wbr>STUDY_<wbr>LABEL]</span></div><h2 id="ground-heading" tabindex="-1">[BELOW_<wbr>GROUND_<wbr>HEADING]</h2><p>[BELOW_<wbr>GROUND_<wbr>BODY]</p></div></div><div class="field-plate" data-plate="soil">
+  <figure class="fp-soil">
+    <div class="fp-soil-art">
+      <img src="./assets/soil-section.svg" width="1200" height="440" loading="lazy" decoding="async" alt="[SOIL_CROSS_SECTION_ALT]">
+    </div>
+    <figcaption>
+      <span class="fp-soil-label fp-soil-active">[ACTIVE_LAYER_LABEL]</span>
+      <span class="fp-soil-label fp-soil-frozen">[PERMAFROST_LABEL]</span>
+    </figcaption>
+  </figure></div></section>
+<section class="beat specimen specimen-community" data-beat="community" id="community" aria-labelledby="community-heading"><div class="layout sheet-layout"><div class="chapter-copy"><div class="eyebrow"><svg class="icon " aria-hidden="true" focusable="false"><use href="#register-mark"/></svg><span>[COMMUNITY_<wbr>STUDY_<wbr>LABEL]</span></div><h2 id="community-heading" tabindex="-1">[COMMUNITY_<wbr>HEADING]</h2><p>[COMMUNITY_<wbr>SECTION_<wbr>BODY]</p></div><div class="field-plate" data-plate="community">
+  <figure class="fp-community">
+    <div class="fp-community-slot" role="img" aria-label="[COMMUNITY_ASSET_SLOT_ALT]">
+      <span class="fp-crop fp-crop-tl" aria-hidden="true"></span>
+      <span class="fp-crop fp-crop-tr" aria-hidden="true"></span>
+      <span class="fp-crop fp-crop-br" aria-hidden="true"></span>
+      <span class="fp-crop fp-crop-bl" aria-hidden="true"></span>
+      <span class="fp-slot-text">[VERIFIED_COMMUNITY_IMAGE_SLOT]</span>
+    </div>
+    <figcaption><span>[COMMUNITY_IMAGE_CAPTION]</span><span>[IMAGE_CREDIT]</span></figcaption>
+  </figure></div></div></section>
+<section class="beat observation landscape-beat" data-beat="change" id="change" aria-labelledby="change-heading"><div class="observation-inner"><div class="observation-text"><div class="chapter-copy"><div class="eyebrow"><svg class="icon " aria-hidden="true" focusable="false"><use href="#register-mark"/></svg><span>[CHANGE_<wbr>STUDY_<wbr>LABEL]</span></div><h2 id="change-heading" tabindex="-1">[ENVIRONMENTAL_<wbr>CHANGE_<wbr>HEADING]</h2><p>[ENVIRONMENTAL_<wbr>CHANGE_<wbr>BODY]</p></div></div><div class="observation-control"><div class="compare-control"><div class="range-labels" aria-hidden="true"><span>[LANDSCAPE_<wbr>VIEW_<wbr>LABEL]</span><span>[CONCEPTUAL_<wbr>VIEW_<wbr>LABEL]</span></div><input type="range" min="0" max="100" step="1" value="0" id="change-range" data-comparison="change" aria-label="[LANDSCAPE_STUDY_CONTROL_LABEL]" aria-valuetext="[LANDSCAPE_VIEW_LABEL]" data-first="[LANDSCAPE_VIEW_LABEL]" data-middle="[PARTIAL_STUDY_VIEW_LABEL]" data-last="[CONCEPTUAL_VIEW_LABEL]"></div></div></div><div class="still-pair"><figure><img loading="lazy" decoding="async" src="assets/landscape.webp" width="1774" height="887" alt="[SUMMER_LANDSCAPE_DESCRIPTION]"><figcaption>[LANDSCAPE_<wbr>VIEW_<wbr>LABEL]</figcaption></figure><figure><img loading="lazy" decoding="async" src="assets/landscape-study.webp" width="1774" height="887" alt="[CONCEPTUAL_LINE_STUDY_DESCRIPTION]"><figcaption>[CONCEPTUAL_<wbr>VIEW_<wbr>LABEL]</figcaption></figure></div></section>
+<section class="beat closing landscape-beat" data-beat="closing" id="closing" aria-labelledby="closing-heading"><div class="hero-landscape" role="img" aria-label="[CLOSING_LANDSCAPE_DESCRIPTION]"></div><div class="closing-copy"><div class="chapter-copy"><div class="eyebrow"><svg class="icon " aria-hidden="true" focusable="false"><use href="#register-mark"/></svg><span>[CLOSING_<wbr>REGION_<wbr>LABEL]</span></div><h2 id="closing-heading" tabindex="-1">[CLOSING_<wbr>HEADING]</h2><p>[FINAL_<wbr>TAKEAWAY]</p></div></div></section></main></body></html>

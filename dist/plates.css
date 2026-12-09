@@ -1,0 +1,220 @@
+/* The upper soil rim is also available to the preceding surface scene. */
+:root {
+  --bank-cut: polygon(0 5.5%, 9.5% 5.3%, 16.5% 6.9%, 22% 8.5%, 29.7% 8.3%, 35.4% 6.7%, 41.8% 6.4%, 47.7% 6.9%, 56% 4.6%, 63.9% 3.9%, 72% 2.3%, 77.1% 2.8%, 83.2% 4.4%, 89.8% 3.7%, 95.5% 2.5%, 100% 2%, 100% 100%, 0 100%);
+}
+.field-plate {
+  --fp-ink: #343d34;
+  --fp-paper: #f1f0e6;
+  --fp-line: #999c89;
+  min-width: 0;
+  width: 100%;
+}
+.field-plate figure {
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.field-plate img,
+.field-plate svg {
+  display: block;
+  max-width: 100%;
+}
+.fp-specimen {
+  color: var(--fp-ink);
+  background-color: var(--fp-paper);
+  padding: clamp(1rem, 3.6vw, 2.6rem);
+}
+.fp-specimen-drawing {
+  position: relative;
+  width: 100%;
+}
+.fp-specimen-drawing > img {
+  width: 100%;
+  height: auto;
+}
+.fp-zoological .fp-specimen-drawing {
+  padding-block: clamp(.25rem, 1vw, .8rem);
+}
+.fp-zoological img {
+  mix-blend-mode: multiply;
+}
+.fp-annotation {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  stroke: #646d58;
+  fill: none;
+  stroke-width: 1;
+}
+.fp-annotation circle {
+  fill: var(--fp-paper);
+}
+.fp-specimen figcaption,
+.fp-community figcaption {
+  border-top: 1px solid var(--fp-line);
+  margin-top: clamp(.7rem, 2vw, 1.25rem);
+  padding-top: .8rem;
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.fp-name {
+  font: italic clamp(1.1rem, 2.8vw, 1.65rem)/1.08 "Instrument Serif", Georgia, serif;
+}
+.fp-note,
+.fp-web-label,
+.fp-soil-label,
+.fp-slot-text,
+.fp-community figcaption {
+  font: 500 .78rem/1.45 "Source Sans 3", system-ui, sans-serif;
+  letter-spacing: .055em;
+  overflow-wrap: anywhere;
+}
+.fp-web {
+  padding: clamp(.9rem, 2.6vw, 2.3rem);
+  background: #e8eadf;
+  color: var(--fp-ink);
+}
+.fp-web-stage {
+  max-width: 38rem;
+  margin-inline: auto;
+  position: relative;
+  aspect-ratio: 480 / 288;
+}
+.fp-web-stage > svg {
+  width: 100%;
+  height: 100%;
+}
+.fp-edge {
+  stroke-dasharray: 1;
+  stroke-dashoffset: clamp(0, calc(1 - (var(--beat-progress, 1) - var(--fp-edge-start)) * 5), 1);
+}
+.fp-edge-first { --fp-edge-start: 0; }
+.fp-edge-second { --fp-edge-start: .11; }
+.fp-edge-third { --fp-edge-start: .23; }
+.fp-edge-fourth { --fp-edge-start: .34; }
+.fp-node {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  fill: #e8eadf;
+}
+.fp-node-ink { fill: currentColor; }
+.fp-web-label {
+  position: absolute;
+  color: var(--fp-ink);
+  transform: translateX(-50%);
+  text-align: center;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.fp-web-label-a { top: 3%; left: 50%; }
+.fp-web-label-b { top: 56.5%; left: 17.7%; }
+.fp-web-label-c { top: 56.5%; left: 81.7%; }
+.fp-web-label-d { top: 88%; left: 50%; }
+.fp-web figcaption {
+  margin-top: .8rem;
+  border-top: 1px solid var(--fp-line);
+  padding-top: .8rem;
+}
+.fp-soil {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  min-height: 14rem;
+}
+.fp-soil-art {
+  clip-path: var(--bank-cut);
+  min-height: inherit;
+  background: #536261;
+}
+.fp-soil-art img {
+  width: 100%;
+  height: clamp(14rem, 34vw, 30rem);
+  object-fit: fill;
+}
+.fp-soil figcaption {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.fp-soil-label {
+  position: absolute;
+  left: clamp(2.1rem, 17%, 12rem);
+  max-width: 78%;
+  color: #f4f3e9;
+  background: #303832;
+  padding: .25rem .5rem;
+}
+.fp-soil-label::before {
+  position: absolute;
+  content: "";
+  height: 1px;
+  width: clamp(1.1rem, 3.8vw, 3.2rem);
+  right: 100%;
+  top: 50%;
+  background: #e1ddc8;
+}
+.fp-soil-label::after {
+  position: absolute;
+  content: "";
+  width: .36rem;
+  height: .36rem;
+  border: 1px solid #e1ddc8;
+  border-radius: 50%;
+  right: calc(100% + clamp(1.1rem, 3.8vw, 3.2rem));
+  top: 50%;
+  transform: translateY(-50%);
+}
+.fp-soil-active { top: 31%; }
+.fp-soil-frozen { top: 72%; }
+.fp-community {
+  color: var(--fp-ink);
+  background-color: #ecece2;
+  padding: clamp(1rem, 3.3vw, 2.2rem);
+}
+.fp-community-slot {
+  position: relative;
+  display: grid;
+  min-height: 12rem;
+  aspect-ratio: 1.74;
+  place-items: center;
+  background: #dbe0d5;
+}
+.fp-community-slot::before {
+  content: "";
+  position: absolute;
+  inset: .95rem;
+  border: 1px solid #b7c0b3;
+}
+.fp-slot-text {
+  max-width: 86%;
+  color: #414e45;
+  text-align: center;
+  padding: .4rem .25rem;
+}
+.fp-crop {
+  position: absolute;
+  z-index: 1;
+  width: .9rem;
+  height: .9rem;
+  border: solid #4e6258;
+  border-width: 1px 0 0 1px;
+}
+.fp-crop-tl { top: .9rem; left: .9rem; }
+.fp-crop-tr { top: .9rem; right: .9rem; transform: rotate(90deg); }
+.fp-crop-br { bottom: .9rem; right: .9rem; transform: rotate(180deg); }
+.fp-crop-bl { bottom: .9rem; left: .9rem; transform: rotate(270deg); }
+@media (max-width: 42rem) {
+  .fp-name { font-size: 1.25rem; }
+  .fp-note, .fp-web-label, .fp-soil-label, .fp-community figcaption, .fp-slot-text {
+    letter-spacing: .02em;
+  }
+  .fp-annotation { display: none; }
+  .fp-soil-art img { height: 16rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fp-edge { stroke-dashoffset: 0; }
+}

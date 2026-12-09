@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 340" fill="none">
+  <!-- Each leaf is an impression from the same imaginary copper plate. -->
+  <defs>
+    <pattern id="stipple" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="2" r=".44" fill="#776c4e" opacity=".55"/>
+      <circle cx="5.4" cy="5.3" r=".34" fill="#776c4e" opacity=".38"/>
+    </pattern>
+    <g id="leaf" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0C-9-6-17-12-21-23C-25-35-22-47-17-56C-12-66-5-74 0-79C2-75 3-70 6-65C16-53 23-38 21-27C19-13 9-5 0 0Z" fill="#d4d2ad" stroke="#55583c" stroke-width="1.25"/>
+      <path d="M0 0C-8-9-15-24-14-38C-13-52-4-69 0-79C2-74 4-68 6-65C19-49 22-37 21-27C19-13 9-5 0 0Z" fill="url(#stipple)"/>
+      <g stroke="#747455" stroke-width=".74">
+        <path d="M-.3-6Q-10-13-16-19M-.3-11Q8-14 15-22M-1-16Q-13-24-20-30M-1-22Q11-29 19-36M-2-28Q-14-35-20-43M-2-35Q8-42 16-48M-2-42Q-10-49-16-54M-2-48Q5-52 11-58M-2-55Q-8-61-10-64M-1-60L5-66"/>
+        <path d="M-10-14L-11-18M10-19L10-23M-12-25L-14-30M8-28L10-34M-13-38L-15-43M7-42L7-47M-10-49L-12-54M5-54L5-58"/>
+      </g>
+      <path d="M0 2C-1-11-2-26-2-37C-3-56-1-71 0-78" stroke="#51563b" stroke-width="1.2"/>
+      <path d="M1-3C0-13-1-23-1-31" stroke="#f3edcb" stroke-width=".94"/>
+      <path d="M-18-25Q-21-32-20-37M17-27Q16-18 12-15M-15-53Q-12-59-9-61" stroke="#81815d" stroke-width=".6"/>
+    </g>
+    <g id="bud">
+      <path d="M0 0C-4-4-4-11-1-15C1-13 4-8 3-5C3-2 1-1 0 0Z" fill="#a5a079" stroke="#645e48" stroke-width="1.1"/>
+      <path d="M0-1Q-1-9-1-13" stroke="#665f48" stroke-width=".8"/>
+    </g>
+  </defs>
+  <g stroke="#82795a" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M79 306C111 280 142 269 172 248C217 216 231 193 260 170C290 146 325 116 347 73L350 66C334 114 299 150 264 175C234 196 215 226 177 252C143 274 107 291 81 310Z" fill="#b2a37b" stroke-width="1.3"/>
+    <path d="M90 301Q134 275 169 254M166 253Q202 228 218 210M244 188Q271 163 291 150M315 126Q330 105 337 93" stroke="#76684d" stroke-width=".7"/>
+    <path d="M142 269Q138 251 127 234L114 215M166 255Q187 257 207 253L231 244M196 235Q187 213 163 197M214 217Q214 197 208 180L194 151M232 200Q251 210 281 196L307 182M255 177Q255 151 244 133L231 113M274 165Q296 169 324 151M290 148Q285 132 279 116M309 131Q328 132 347 120L360 105M323 115Q324 100 314 87M336 94Q352 90 366 73M343 82Q344 69 338 59M151 266Q155 276 166 280" stroke-width="2.2"/>
+    <path d="M142 269L127 238M200 231L193 217M253 180L248 149M312 130L333 125" stroke="#cabd91" stroke-width=".8"/>
+  </g>
+  <use href="#leaf" transform="translate(126 233) rotate(-56) scale(.86 .96)"/>
+  <use href="#leaf" transform="translate(114 215) rotate(-19) scale(.67 .73)"/>
+  <use href="#leaf" transform="translate(166 280) rotate(111) scale(.70 .78)"/>
+  <use href="#leaf" transform="translate(207 253) rotate(105) scale(1.06 1.02)"/>
+  <use href="#leaf" transform="translate(231 244) rotate(57) scale(.60 .63)"/>
+  <use href="#leaf" transform="translate(164 198) rotate(-67) scale(.78 .84)"/>
+  <use href="#leaf" transform="translate(209 180) rotate(-54) scale(.95 .98)"/>
+  <use href="#leaf" transform="translate(194 152) rotate(-13) scale(.81 .81)"/>
+  <use href="#leaf" transform="translate(282 196) rotate(94) scale(.92 1.01)"/>
+  <use href="#leaf" transform="translate(308 182) rotate(58) scale(.77 .88)"/>
+  <use href="#leaf" transform="translate(244 133) rotate(-58) scale(.92 .91)"/>
+  <use href="#leaf" transform="translate(231 113) rotate(-16) scale(.67 .80)"/>
+  <use href="#leaf" transform="translate(324 151) rotate(74) scale(.82 .86)"/>
+  <use href="#leaf" transform="translate(279 116) rotate(-41) scale(.78 .86)"/>
+  <use href="#leaf" transform="translate(346 120) rotate(73) scale(.80 .80)"/>
+  <use href="#leaf" transform="translate(361 105) rotate(27) scale(.59 .66)"/>
+  <use href="#leaf" transform="translate(314 87) rotate(-38) scale(.61 .69)"/>
+  <use href="#leaf" transform="translate(367 73) rotate(45) scale(.62 .72)"/>
+  <use href="#leaf" transform="translate(338 59) rotate(-17) scale(.51 .57)"/>
+  <use href="#bud" transform="translate(349 68) rotate(28)"/>
+  <use href="#bud" transform="translate(173 250) rotate(-27)"/>
+  <use href="#bud" transform="translate(200 236) rotate(61)"/>
+</svg>
