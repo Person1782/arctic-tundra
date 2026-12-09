@@ -1,8 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { chapters, fieldNotes, interfaceText as ui } from '../src/content.mjs';
+import { chapters, fieldNotes, film, interfaceText as ui } from '../src/content.mjs';
 import { plates } from '../dist/plates.js';
-import { trailPlate } from '../dist/trail.js';
 
 const esc = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const wrap = value => esc(value).replaceAll('_', '_<wbr>');
@@ -14,72 +13,44 @@ const symbols = `<symbol id="hoof-mark" viewBox="0 0 40 40"><g fill="currentColo
 <symbol id="note-mark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><path d="M5 3.5h13a1 1 0 0 1 1 1v16H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 1-2zM4.5 17.5H19M8 4v13"/><path d="M11 8h5m-5 3h4"/></g></symbol>
 <symbol id="down-mark" viewBox="0 0 24 24"><path d="M12 3v16m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>`;
 
-const eyebrow = token => `<div class="eyebrow"><i aria-hidden="true"></i>${wrap(token)}</div>`;
-function copy(chapter, level = 2) {
-  return `<div class="chapter-copy">${eyebrow(chapter.label)}<h${level} id="${chapter.id}-heading" tabindex="-1">${wrap(chapter.heading)}</h${level}><p>${wrap(chapter.body)}</p></div>`;
-}
-const start = (chapter, cls) => `<section class="beat ${cls}" data-beat="${chapter.id}" id="${chapter.id}" aria-labelledby="${chapter.id}-heading">`;
+const transportIcons = '<symbol id="play-mark" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z" fill="currentColor"/></symbol><symbol id="pause-mark" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z" fill="currentColor"/></symbol><symbol id="replay-mark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 11a8 8 0 1 1 3.3 7.6M3.5 5.6v6h6"/></g></symbol>';
 const plate = type => `<div class="field-plate" data-plate="${type}">${plates[type]}</div>`;
-function art(file, alt, cls = '', eager = false) {
-  const [width, height] = file === 'story-willow-bird' ? [1152, 768] : [1774, 887];
-  return `<img class="${cls}" src="assets/${file}.webp" width="${width}" height="${height}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'}>`;
-}
-function note(id, extra = '') {
-  const [label, body] = fieldNotes[id];
-  return `<details class="field-note"><summary>${icon('note-mark')}<span>${wrap(label)}</span><i aria-hidden="true"></i></summary><div class="note-content">${body ? `<p>${wrap(body)}</p>` : ''}${extra}</div></details>`;
-}
-
-const seasonal = {
-  id: 'seasons', first: 'story-snow', last: 'story-dawn',
-  labelA: ui.thawStart, labelB: ui.thawEnd, middle: ui.middleSeason,
-  altA: ui.thawStartAlt, altB: ui.thawEndAlt, control: ui.seasonRange
+const figure = (file, width, height, alt, label = '') => `<figure><img src="assets/${file}" width="${width}" height="${height}" alt="${esc(alt)}" loading="lazy" decoding="async">${label ? `<figcaption>${wrap(label)}</figcaption>` : ''}</figure>`;
+const noteArt = {
+  location: figure('locator.svg',462,428,ui.locatorAlt,ui.mapCaption),
+  seasons: `<div class="note-pair">${figure('story-snow.webp',1774,887,ui.thawStartAlt,ui.thawStart)}${figure('story-dawn.webp',1774,887,ui.thawEndAlt,ui.thawEnd)}</div>`,
+  plants: plate('plant'),
+  ecology: plate('web'),
+  animals: plate('animal'),
+  ground: plate('soil'),
+  community: plate('community'),
+  change: `<div class="note-pair">${figure('story-bank.webp',1774,887,ui.bankAlt,ui.landscapeView)}<div class="study">${figure('story-bank.webp',1774,887,ui.studyAlt,ui.studyView)}</div></div>`
 };
-const crossing = {
-  id: 'change', first: 'story-bank', last: 'story-crossing',
-  labelA: ui.bank, labelB: ui.crossing, middle: ui.firstStep, middleFrame: 'story-first-step', altMiddle: ui.firstStepAlt,
-  altA: ui.bankAlt, altB: ui.crossingAlt, control: ui.crossingRange
-};
-function comparison(chapter, sequence) {
-  const {id, first, last, labelA, labelB, middle, altA, altB, control} = sequence;
-  const middleFrame = sequence.middleFrame ? `<figure class="middle-frame">${art(sequence.middleFrame, sequence.altMiddle)}<figcaption>${wrap(middle)}</figcaption></figure>` : '';
-  const imagePair = `<div class="picture-pair"><figure class="first-frame">${art(first, altA)}<figcaption>${wrap(labelA)}</figcaption></figure>${middleFrame}<figure class="last-frame">${art(last, altB)}<figcaption>${wrap(labelB)}</figcaption></figure></div>`;
-  const range = `<div class="compare-control"><div class="range-labels" aria-hidden="true"><span>${wrap(labelA)}</span><span>${wrap(labelB)}</span></div><input type="range" min="0" max="100" step="1" value="0" id="${id}-range" data-comparison="${id}" aria-label="${esc(control)}" aria-valuetext="${esc(labelA)}" data-first="${esc(labelA)}" data-middle="${esc(middle)}" data-last="${esc(labelB)}"></div>`;
-  const study = id === 'change' ? `<div class="study-pair"><figure>${art('story-bank', ui.bankAlt)}<figcaption>${wrap(ui.landscapeView)}</figcaption></figure><figure>${art('story-bank', ui.studyAlt, 'ink-study')}<figcaption>${wrap(ui.studyView)}</figcaption></figure></div>` : '';
-  return `${start(chapter, 'scrub-chapter ' + (id === 'change' ? 'crossing' : 'seasonal'))}<div class="scrub-runway"><div class="scrub-stage">${imagePair}<div class="scrub-copy">${copy(chapter)}</div>${range}</div></div><div class="note-band"><div class="read-width">${note(id, study)}</div></div></section>`;
-}
-function scene(chapter) {
-  switch (chapter.id) {
-    case 'opening':
-      return `${start(chapter, 'cover')}<figure class="cover-art">${art('story-dawn', ui.landscapeAlt, '', true)}</figure><div class="cover-title">${copy(chapter, 1)}</div><a class="scroll-cue" href="#location"><span class="circle-icon">${icon('down-mark')}</span>${wrap(ui.scroll)}</a></section>`;
-    case 'location':
-      return `${start(chapter,'trailhead')}<div class="trailhead-layout read-width"><div>${copy(chapter)}${note(chapter.id)}</div><figure class="locator-figure"><img src="assets/locator.svg" width="462" height="428" alt="${esc(ui.locatorAlt)}" loading="lazy" decoding="async"><figcaption>${wrap(ui.mapCaption)}</figcaption></figure></div></section>`;
-    case 'seasons':
-      return comparison(chapter, seasonal);
-    case 'plants':
-      return `${start(chapter,'track-chapter')}<div class="read-width">${copy(chapter)}</div>${trailPlate}<div class="read-width">${note(chapter.id, plate('plant'))}</div></section>`;
-    case 'ecology':
-      return `${start(chapter,'bird-chapter')}<div class="bird-layout read-width"><figure class="bird-art">${art('story-willow-bird', ui.birdAlt)}</figure><div>${copy(chapter)}${note(chapter.id, plate('web'))}</div></div></section>`;
-    case 'animals':
-      return `${start(chapter,'bank-chapter')}<div class="bank-copy read-width">${copy(chapter)}${note(chapter.id, plate('animal'))}</div><figure class="bank-spread">${art('story-bank', ui.bankAlt)}</figure></section>`;
-    case 'ground':
-      return `${start(chapter,'ground-chapter')}${plate('soil')}<div class="read-width">${copy(chapter)}</div></section>`;
-    case 'community':
-      return `${start(chapter,'river-community')}<div class="read-width community-layout">${copy(chapter)}${note(chapter.id, plate('community'))}</div></section>`;
-    case 'change':
-      return comparison(chapter, crossing);
-    case 'closing':
-      return `${start(chapter,'closing')}<figure class="reunion-art">${art('story-reunion', ui.closingAlt)}</figure><div class="closing-text">${icon('hoof-mark', 'end-mark')}${copy(chapter)}</div></section>`;
-  }
-}
-const links = chapters.map(ch => `<li><a href="#${ch.id}" data-index-link="${ch.id}"${ch.id === 'opening' ? ' aria-current="location"' : ''}><span class="index-mark" aria-hidden="true"></span>${wrap(ch.heading)}</a></li>`).join('');
+const noteRows = chapters.filter(ch=>noteArt[ch.id]).map(ch=>{
+  const [label,description] = fieldNotes[ch.id] || [ch.label,'[BELOW_GROUND_BODY]'];
+  return `<details class="field-note" data-note="${ch.id}"><summary>${icon('note-mark')}<span>${wrap(label)}</span><i aria-hidden="true"></i></summary><div class="note-content"><p>${wrap(description || ch.body)}</p>${noteArt[ch.id]}</div></details>`;
+}).join('');
+const cueRows = chapters.map((ch,i)=>`<li><a href="${film.wide}#t=${film.starts[i]}" data-cue="${ch.id}" data-start="${film.starts[i]}" data-label="${esc(ch.label)}" data-heading="${esc(ch.heading)}" data-body="${esc(ch.body)}"${i===0?' aria-current="location"':''}><i aria-hidden="true"></i>${wrap(ch.heading)}</a></li>`).join('');
+const opening = chapters[0];
+const close = (target,label) => `<button class="close-panel" popovertarget="${target}" popovertargetaction="hide" aria-label="${esc(label)}">${icon('close-mark')}</button>`;
+const ticks = film.starts.slice(1).map(t=>`<i style="left:${t/film.duration*100}%" aria-hidden="true"></i>`).join('');
 const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3e3c3"><title>${esc(ui.title)}</title>
-<link rel="icon" href="assets/hoof.svg" type="image/svg+xml"><link rel="preload" href="assets/story-dawn.webp" as="image" fetchpriority="high"><link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-<noscript><style>.mast .index-trigger{display:none}</style></noscript><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="plates.css"><link rel="stylesheet" href="trail.css"><script defer src="journey.js"></script></head>
-<body><svg class="symbols" aria-hidden="true" focusable="false"><defs>${symbols}<filter id="study-lines" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" bias=".88" divisor="1" preserveAlpha="true"/></filter></defs></svg>
-<a class="skip" href="#opening-heading">${wrap(ui.skip)}</a>
-<header class="mast"><div class="mast-inner"><a class="brand" href="#opening" aria-label="${esc(ui.home)}">${icon('hoof-mark','brand-icon')}<span>${wrap(ui.brand)}</span></a><button class="index-trigger" popovertarget="chapter-index" aria-controls="chapter-index">${icon('menu-mark')}<span>${wrap(ui.index)}</span></button><noscript><a class="index-trigger index-fallback" href="#static-index">${icon('menu-mark')}<span>${wrap(ui.index)}</span></a></noscript></div></header>
-<nav class="index-panel" id="chapter-index" popover="auto" aria-label="${esc(ui.indexNav)}"><div class="index-title"><span>${wrap(ui.indexHeading)}</span><button popovertarget="chapter-index" popovertargetaction="hide" aria-label="${esc(ui.closeIndex)}">${icon('close-mark')}</button></div><ol>${links}</ol></nav>
-<noscript><nav class="index-panel static-index" id="static-index" tabindex="-1" aria-label="${esc(ui.indexNav)}"><div class="index-title"><span>${wrap(ui.indexHeading)}</span><a href="#opening" aria-label="${esc(ui.closeIndex)}">${icon('close-mark')}</a></div><ol>${chapters.map(ch => `<li><a href="#${ch.id}">${wrap(ch.heading)}</a></li>`).join('')}</ol></nav></noscript>
-<main>${chapters.map(scene).join('\n')}</main></body></html>`;
-await writeFile(fileURLToPath(new URL('../dist/index.html', import.meta.url)), html);
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f3ead6"><title>${esc(ui.title)}</title>
+<link rel="icon" href="assets/hoof.svg" type="image/svg+xml"><link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="plates.css"><script defer src="journey.js"></script></head>
+<body><svg class="symbols" aria-hidden="true" focusable="false"><defs>${symbols}${transportIcons}<filter id="study-lines" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" bias=".88" divisor="1" preserveAlpha="true"/></filter></defs></svg>
+<a class="skip" href="#film">${wrap(ui.skip)}</a>
+<main id="opening" class="film-run" data-duration="${film.duration}"><article class="cinema" aria-label="${esc(film.title)}">
+<header class="mast"><a href="#opening" class="brand" aria-label="${esc(ui.home)}">${icon('hoof-mark')}<span>${wrap(ui.brand)}</span></a><button class="index-trigger" popovertarget="chapter-index" aria-controls="chapter-index">${icon('menu-mark')}<span>${wrap(ui.index)}</span></button></header>
+<div class="picture-window"><video id="film" width="1280" height="720" controls playsinline muted preload="metadata" poster="assets/tundra-wide-poster.webp" tabindex="0" aria-label="${esc(film.description)}"><source media="(max-aspect-ratio: 4/5)" src="${film.portrait}" type="video/mp4"><source src="${film.wide}" type="video/mp4"><track kind="chapters" src="assets/tundra-chapters.vtt" srclang="en" label="${esc(film.chapters)}"><a href="${film.wide}">${wrap(film.fullFile)}</a></video>
+<div class="cue-card" data-opening="true"><div class="cue-label"><i aria-hidden="true"></i><span>${wrap(opening.label)}</span></div><h1 class="cue-heading">${wrap(opening.heading)}</h1><p class="cue-body">${wrap(opening.body)}</p></div>
+<div class="media-error" hidden><span>${wrap(film.unavailable)}</span><button type="button">${wrap(film.retry)}</button></div></div>
+<footer class="transport"><div class="playback" hidden><button class="play-toggle" type="button" data-play="${esc(film.play)}" data-pause="${esc(film.pause)}" data-replay="${esc(film.replay)}" aria-label="${esc(film.play)}"><svg class="icon" aria-hidden="true"><use href="#play-mark"/></svg></button><div class="seek-bar"><div class="markers" aria-hidden="true">${ticks}</div><input id="film-position" type="range" min="0" max="${film.duration}" step="0.05" value="0" aria-label="${esc(film.timeline)}" aria-valuetext="${esc(opening.label)}"></div></div>
+<div class="scroll-hint">${icon('down-mark')}<span>${wrap(ui.scroll)}</span></div><button class="notes-trigger" popovertarget="film-notes" aria-controls="film-notes">${icon('note-mark')}<span>${wrap(film.notes)}</span></button></footer></article></main>
+<nav class="panel chapter-panel" id="chapter-index" popover="auto" aria-label="${esc(ui.indexNav)}"><div class="panel-heading"><span>${wrap(ui.indexHeading)}</span>${close('chapter-index',ui.closeIndex)}</div><ol>${cueRows}</ol></nav>
+<aside class="panel notes-panel" id="film-notes" popover="auto" aria-label="${esc(film.noteHeading)}"><div class="panel-heading"><span>${wrap(film.noteHeading)}</span>${close('film-notes',film.closeNotes)}</div>${noteRows}</aside>
+</body></html>`;
+const timecode = seconds => '00:00:' + seconds.toFixed(3).padStart(6,'0');
+const chapterTrack = 'WEBVTT\n\n'+chapters.map((chapter,index)=>`${timecode(film.starts[index])} --> ${timecode(film.starts[index+1] ?? film.duration)}\n${chapter.heading}\n`).join('\n');
+await writeFile(fileURLToPath(new URL('../dist/index.html',import.meta.url)),html);
+await writeFile(fileURLToPath(new URL('../dist/assets/tundra-chapters.vtt',import.meta.url)),chapterTrack);

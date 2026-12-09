@@ -1,6 +1,7 @@
 """Check the published static page, illustration labels, and local file references."""
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 import re
 import xml.etree.ElementTree as ET
 
@@ -27,16 +28,16 @@ class SiteCheck(HTMLParser):
             if attrs['id'] in self.ids:
                 problems.append(f'Duplicate ID: {attrs["id"]}')
             self.ids.add(attrs['id'])
-        for attr in ('alt', 'title', 'aria-label', 'aria-valuetext', 'placeholder', 'data-first', 'data-middle', 'data-last'):
+        for attr in ('alt', 'title', 'aria-label', 'aria-valuetext', 'placeholder', 'data-first', 'data-middle', 'data-last', 'data-play', 'data-pause', 'data-replay', 'data-label', 'data-heading', 'data-body'):
             if attr in attrs:
                 check_copy(attrs[attr], f'{tag} {attr}')
-        for attr in ('href', 'src', 'data-src'):
+        for attr in ('href', 'src', 'data-src', 'poster'):
             value = attrs.get(attr)
             if not value:
                 continue
             if value.startswith('#'):
                 self.targets.append(value[1:])
-            elif '://' in value or not (dist / value).is_file():
+            elif '://' in value or not (dist / urlsplit(value).path).is_file():
                 problems.append(f'Expected local file: {value}')
         if tag == 'img' and 'alt' not in attrs:
             problems.append('Image without an explicit alt attribute')
@@ -60,6 +61,13 @@ for path in (dist / 'assets').glob('*.svg'):
             check_copy(''.join(element.itertext()), path.name)
         for attr in ('aria-label', 'title'):
             check_copy(element.get(attr), path.name)
+for track in (dist / 'assets').glob('*.vtt'):
+    for cue in track.read_text().strip().split('\n\n')[1:]:
+        lines = cue.splitlines()
+        if not lines or ' --> ' not in lines[0]:
+            problems.append(f'Invalid chapter cue in {track.name}')
+        for line in lines[1:]:
+            check_copy(line, track.name)
 if problems:
     raise SystemExit('\n'.join(problems))
 print('Placeholder text, image attributes, SVG labels, local assets and link targets passed.')
