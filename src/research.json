@@ -1,0 +1,527 @@
+{
+  "title": "Climate Change Research on Arctic Tundra",
+  "sections": [
+    {
+      "id": "research-section-1",
+      "title": "Section 1: Introduction to Climate Change",
+      "questions": [
+        {
+          "prompt": "What is climate change? (Cite your source!)",
+          "blocks": [
+            {
+              "type": "list",
+              "style": "lower-alpha",
+              "items": [
+                "Long term shifts in Earth’s typical weather patterns.",
+                "https://science.nasa.gov/climate-change/what-is-climate-change/"
+              ]
+            }
+          ]
+        },
+        {
+          "prompt": "What is the difference between weather and climate?",
+          "blocks": [
+            {
+              "type": "list",
+              "style": "lower-alpha",
+              "items": [
+                "Weather is short term changes in the atmosphere, whereas climate describes what the weather is like over a long period of time in a specific area.",
+                "https://www.ncei.noaa.gov/news/weather-vs-climate"
+              ]
+            }
+          ]
+        },
+        {
+          "prompt": "What is the greenhouse effect, and how does it naturally regulate Earth's temperature?",
+          "blocks": [
+            {
+              "type": "list",
+              "style": "lower-alpha",
+              "items": [
+                "https://science.nasa.gov/climate-change/faq/what-is-the-greenhouse-effect/",
+                "Natural process in which gases in the atmosphere trap heat near Earth’s surface, acting like an insulation layer that keeps the Earth warm."
+              ]
+            }
+          ]
+        },
+        {
+          "prompt": "How do greenhouse gases contribute to global warming, and which greenhouse gases are most responsible for human-driven climate change?",
+          "blocks": [
+            {
+              "type": "list",
+              "style": "lower-alpha",
+              "items": [
+                "https://www.europarl.europa.eu/topics/en/article/20230316STO77629/climate-change-the-greenhouse-gases-causing-global-warming",
+                "Greenhouse gases contribute to global warming by making it harder for heat to escape earth’s atmosphere. Some greenhouse gases that are more responsible for human-driver climate change are CO₂ (Carbon Dioxide), CH₄ (Methane), and N₂O (Nitrous Oxide)."
+              ]
+            }
+          ]
+        },
+        {
+          "prompt": "What activities are responsible for increasing greenhouse gas concentrations in the atmosphere?",
+          "blocks": [
+            {
+              "type": "list",
+              "style": "lower-alpha",
+              "items": [
+                "Activities responsible for increasing greenhouse gases include energy production (power plants), travel (automobiles, airplanes), and agriculture (deforestation, livestock production).",
+                "https://www.epa.gov/ghgemissions/sources-greenhouse-gas-emissions"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "research-section-2",
+      "title": "Section 2: Evidence of Human-Driven Climate Change",
+      "questions": [
+        {
+          "prompt": "How have global average temperatures changed over time?",
+          "blocks": [
+            {
+              "type": "list",
+              "style": "circle",
+              "items": [
+                "Global averages in temperatures have increased over time.",
+                "https://science.nasa.gov/earth/earth-observatory/world-of-change/global-temperatures/"
+              ]
+            }
+          ]
+        },
+        {
+          "prompt": "How have atmospheric CO₂ concentrations changed since the Industrial Revolution?",
+          "blocks": [
+            {
+              "type": "list",
+              "style": "circle",
+              "items": [
+                "https://www.climate.gov/news-features/understanding-climate/climate-change-atmospheric-carbon-dioxide",
+                "The atmospheric CO₂ concentration has increased by 51% (0.028% to 0.0423%)."
+              ]
+            }
+          ]
+        },
+        {
+          "prompt": "What other observable changes in Earth's systems provide evidence of climate change?",
+          "blocks": [
+            {
+              "type": "list",
+              "style": "circle",
+              "items": [
+                "Melting glaciers and ice sheets",
+                "Rising sea levels",
+                "Ocean warming",
+                "Changes in precipitation patterns",
+                "Increasing frequency or intensity of certain extreme weather events",
+                "https://science.nasa.gov/climate-change/evidence/"
+              ]
+            }
+          ]
+        },
+        {
+          "prompt": "How do scientists determine that human activities are the primary cause of recent global warming?",
+          "blocks": [
+            {
+              "type": "list",
+              "style": "circle",
+              "items": [
+                "Scientists determine that human activities are the primary cause of recent global warming by analyzing the emissions of human activities, and finding that certain gas levels in the atmosphere have increased. These gases are also known as greenhouse gases, and an increase in the levels of greenhouse gases traps more heat, helping explain the climate change Earth is experiencing. Scientists also find that natural causes alone (like changes in the sun) cannot explain the recent warming.",
+                "https://www.ipcc.ch/report/ar6/wg1/downloads/faqs/IPCC_AR6_WGI_FAQ_Chapter_03.pdf"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "research-section-3",
+      "title": "Section 3: Climate Change and Your Biome",
+      "questions": [
+        {
+          "prompt": "What are the defining characteristics of your biome?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The Arctic tundra is a treeless, polar biome with mainly permafrost, which is a layer of soil and organic matter that remain frozen all year beneath the thin thawing surface layer. The high latitudes due to location create a continuous summer daylight during summer time and a continuous winter darkness during winter time. There is not much vegetation due to the permafrost and freezing conditions as only a few things like lichens, mosses, grasses, and shrubs grow."
+            }
+          ]
+        },
+        {
+          "prompt": "What are its typical temperature and precipitation patterns?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The Arctic tundra experiences long, grueling winters with an average temperature of -30 degrees fahrenheit and only a small 6-10 week summer which ranges from 37 to 54 degrees fahrenheit. It is just like a desert but freezing, as it only receives 6-10 inches of precipitation each year, which mostly is snow. With less precipitation with the permafrost on top it leaves a soggy ground during summer."
+            }
+          ]
+        },
+        {
+          "prompt": "How is climate change altering its environmental conditions?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Climate change is altering its environmental conditions as it is warming at more than twice the average rate,  this process is called Arctic amplification,  this shortens the freezing periods. In turn it allows longer summers with taller shrubs spreading across the tundra. Additionally, due to this more winter precipitation falls as rain rather than as snow, which forms ice layers over the landscape rather than snow cover."
+            }
+          ]
+        },
+        {
+          "prompt": "What are the biggest climate-related threats facing this biome?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The biggest climate change related threats that are facing this biome is the permafrost thaw, this exposes billions of tons of ancient organic matter which then turns the tundra into a major greenhouse gas source. The drier summers and more shrubs also mean larger tundra wildfires that burn the peat layers and speed up thawing. At the same time the disappearing sea ice due to global warming leaves coastlines vulnerable to storm erosion."
+            }
+          ]
+        },
+        {
+          "prompt": "Which organisms are particularly vulnerable to these changes?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The organisms that are particularly vulnerable to these changes are mainly the caribou and reindeer due to their food sources being cut off. THe Lemmings also rely on the landscape as shelter and that is slowly fading, in turn starving their predators which are snowy owls and arctic foxes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "research-section-4",
+      "title": "Section 4: Climate Feedback Loops",
+      "questions": [
+        {
+          "prompt": "What is a climate feedback loop?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A climate feedback loop is a cycle where an initial climate change, (such as rising temperatures) triggers another environmental process that is caused by the influence of the original change. Rather than stopping after a single step, the system’s result becomes the start of something that changes the speed of warming."
+            }
+          ]
+        },
+        {
+          "prompt": "What is the difference between a positive and negative feedback loop?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A positive feedback loop amplifies change to push a process toward an extreme r complete while a negative feedback loop counteracts change to keep a system balanced around a certain area."
+            }
+          ]
+        },
+        {
+          "prompt": "How can feedback loops accelerate or reduce climate change?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A positive feedback loop can accelerate climate chane when warming traps extra heat , like releasing extra greenhouse gases. Negative feedback loops reduce climate change like when warming triggers a process to absorb heat, like expanded plant growth which brings the ecosystem to a balance."
+            }
+          ]
+        },
+        {
+          "prompt": "Identify and explain at least TWO feedback loops relevant to your biome. Include a labeled diagram illustrating how each feedback loop works.",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Loop 1: The Ice-Snow Albedo Feedback (positive), albedo means having high reflectivity so the sunlight bounces off and the warming melts snow and exposes dark solid, water, and shrubs, which warms theArctic faster."
+            },
+            {
+              "type": "figure",
+              "src": "assets/ice-snow-albedo-feedback.png",
+              "alt": "melting sea ice + feedback loop. rising temperature → sea ice melts → more exposed sea water → sea water heats up. lower albedo = more heat absorption. sea water absorbs rays. sea ice reflects rays. sea ice has a higher albedo than seawater’s surface.",
+              "width": 726,
+              "height": 423
+            },
+            {
+              "type": "p",
+              "text": "Loop 2: The permafrost Carbon Feedback (positive) Frozen permafrost keeps away ancient organic matter, as warming thaws the ground the dead matter is released and releases carbon dioxide and methane which traps more heat and more permafrost thawing."
+            },
+            {
+              "type": "figure",
+              "src": "assets/permafrost-carbon-feedback.png",
+              "alt": "1. High levels of greenhouse gases in the atmosphere cause global temperatures to increase (+°C). 2. Increasing temperatures cause permafrost to thaw. 3. Thawing exposes previously frozen organic matter to decay. 4. As organic matter decays it releases CO₂ (and sometimes methane) into the atmosphere (+CO₂ +CH₄). 5. Atmospheric CO₂ and methane levels increase (+CO₂ +CH₄).",
+              "width": 604,
+              "height": 470
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "research-section-5",
+      "title": "Section 5: Future Climate Projections (RCPs / SSPs)",
+      "questions": [
+        {
+          "prompt": "What are Representative Concentration Pathways (RCPs) OR Shared Socioeconomic Pathways (SSPs)?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Representative Concentration Pathways are climate change scenarios used to project future levels of greenhouse gases in the atmosphere and how much extra heat they trap by the year 2100."
+            }
+          ]
+        },
+        {
+          "prompt": "How do different greenhouse gas emission scenarios affect future global temperatures?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Higher cumulative greenhouse gas emissions trap more outgoing infrared radiation, driving steeper increases in global surface air temperature."
+            }
+          ]
+        },
+        {
+          "prompt": "Compare at least TWO different climate scenarios and explain how the future of your biome might differ under each scenario.",
+          "blocks": [
+            {
+              "type": "heading",
+              "text": "Global Warming by 2100"
+            },
+            {
+              "type": "list",
+              "style": "disc",
+              "items": [
+                "Low-Emissions Scenario: Stabilizes near 1.8°C above pre-industrial levels.",
+                "Very High-Emissions Scenario: Reaches around 4.4°C above pre-industrial levels and continues rising."
+              ]
+            },
+            {
+              "type": "heading",
+              "text": "Permafrost Stability"
+            },
+            {
+              "type": "list",
+              "style": "disc",
+              "items": [
+                "Low-Emissions Scenario: Near-surface permafrost thaws in southern margins, while deeper and High-Arctic permafrost largely stabilizes.",
+                "Very High-Emissions Scenario: Widespread, deep permafrost thaw degrades ground stability, triggers coastal erosion, and drains tundra lakes."
+              ]
+            },
+            {
+              "type": "heading",
+              "text": "Vegetation & Landscape"
+            },
+            {
+              "type": "list",
+              "style": "disc",
+              "items": [
+                "Low-Emissions Scenario: Moderate northward expansion of low shrubs and large zones of open moss lichen tundra persist.",
+                "Very High-Emissions Scenario: Extensive shrubification and northward advance of boreal forest replace most open tundra."
+              ]
+            },
+            {
+              "type": "heading",
+              "text": "Carbon Feedback"
+            },
+            {
+              "type": "list",
+              "style": "disc",
+              "items": [
+                "Low-Emissions Scenario: The tundra shifts from a carbon sink to a weak carbon source, with limited greenhouse gas release.",
+                "Very High-Emissions Scenario: Thawing permafrost releases vast stores of trapped CO₂ and methane (CH₄), accelerating global warming."
+              ]
+            }
+          ]
+        },
+        {
+          "prompt": "How might these changes affect the biome by 2050 or 2100?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "For 2050, across all scenarios, the Arctic Ocean is projected to become practically ice free (less than 1 million km^2) in September at least once before 2050. Warmer summers and longer growing seasons drive widespread \"tundra greening,\" with IPCC models projecting over a 50% reduction in traditional open tundra area in some regions by mid-century as woody shrubs expand."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "research-section-6",
+      "title": "Section 6: Effects on Organisms and Biodiversity",
+      "questions": [
+        {
+          "prompt": "Are certain species experiencing habitat loss or population declines?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Yes, many tundra species are experiencing habitat shrinkage and population declines as permafrost thaws, snow seasons shorten, and coastal sea ice retreats, due to global warming."
+            }
+          ]
+        },
+        {
+          "prompt": "Identify and investigate at least ONE organism that is affected by climate change within your chosen biome.",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Migratory tundra caribou are heavily affected by winter rain-on-snow events that form thick ice crusts over the ground lichens they dig through to get their food, leading to starvation and death."
+            }
+          ]
+        },
+        {
+          "prompt": "Are other organisms migrating to new locations?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Yes, sub arctic animals like the red foxes, North American beaver, and southern parasites expand northward."
+            }
+          ]
+        },
+        {
+          "prompt": "How might changing temperatures affect food webs and ecological relationships?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Mid-winter freeze-thaw cycles harden the base snowpack and collapse the insulated tunnels that lemmings rely on, dampening their traditional 3-to-5-year population booms. Because lemmings are the primary prey for predators like Snowy Owls, lower numbers reduce predator breeding success and force them to prey more heavily on migratory birds."
+            }
+          ]
+        },
+        {
+          "prompt": "Are any species at increased risk of extinction?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Yes, like the Caribou, Arctic Fox, Lemmings, and Red Knots."
+            }
+          ]
+        }
+      ],
+      "sourcesTitle": "Sources:",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Representative_Concentration_Pathway",
+        "https://www.ipcc.ch/report/ar6/wg1/",
+        "https://www.ipcc.ch/report/ar6/wg2/chapter/ccp6/",
+        "https://arctic.noaa.gov/report-card/report-card-2024/migratory-tundra-caribou-in-a-warmer-climate/",
+        "https://doi.org/10.1080/17518369.2017.1319109",
+        "https://doi.org/10.1098/rspb.2023.2361",
+        "https://www.iucnredlist.org/"
+      ]
+    },
+    {
+      "id": "research-section-7",
+      "title": "Section 7: Effects on Human Communities",
+      "questions": [
+        {
+          "prompt": "Which communities or populations live in or near your biome?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Human populations, mammals(squirrels, caribou), foxes, wolves, polar bears, owls, shrubs, grasses, etc."
+            }
+          ]
+        },
+        {
+          "prompt": "How does climate change affect their livelihoods and daily lives?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The soil is permafrost and has low amounts of nutrients so only shrubs and grass grow. The cold makes it so that animals have lots of fur and fat to store energy. They also hibernate and migrate for better living conditions"
+            }
+          ]
+        },
+        {
+          "prompt": "How might climate change affect food and water availability?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The changes in melting of ice, precipitation, and temperatures threaten key food sources and their availability. Thawing permafrost and higher temps can lead to spoilt food in ice cellars. Thinning ice makes trade routes for food and water dangerous."
+            }
+          ]
+        },
+        {
+          "prompt": "What are the potential economic consequences?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Thawing ground can lose its strength and lead to sinking buildings, roads and pipelines can be damaged, and trade routes can be shut down"
+            }
+          ]
+        },
+        {
+          "prompt": "How are local communities adapting to environmental changes?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Locals pair traditions with modern technology like GPS to travel safely. Ice is constantly monitored for melting and cracks. Greenhouses are being built."
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "http://education.nationalgeographic.org/resource/tundra-biome/",
+        "https://www.arcticwwf.org/the-circle/stories/everything-is-at-risk-rapidly-changing-climate-threatens-arctic-ecosystems-food-supplies-infrastructure-transportation-and-livelihoods/",
+        "https://www.sciencedirect.com/science/article/pii/S1873965225000404",
+        "https://indigenousclimatehub.ca/2024/07/arctic-resilience-inuit-communities-at-the-forefront-of-climate-change-adaptation/"
+      ]
+    },
+    {
+      "id": "research-section-8",
+      "title": "Section 8: Solutions and Conclusion",
+      "questions": [
+        {
+          "prompt": "What actions can governments and organizations take to reduce greenhouse gas emissions?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "More efficient energy sources, renewable fuel, cutting power, reducing emissions during travel."
+            }
+          ]
+        },
+        {
+          "prompt": "What conservation efforts are helping protect your biome?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Preventing oil and gas drilling, expanding renewable energy, enforcing fishing boundaries, creating conservation areas, etc."
+            }
+          ]
+        },
+        {
+          "prompt": "How can communities adapt to the effects of climate change?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Track permafrost and ice thawing, using new technology, relocating, creating greenhouses to grow crops."
+            }
+          ]
+        },
+        {
+          "prompt": "Based on your research, what is the future outlook for your biome?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Global warming will thaw permafrost and ice leading to damage to buildings, roads, and pipes. Trade routes become more dangerous due to melting ice. Weather can affect food sources and destroy native populations."
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.epa.gov/climateleadership/ghg-reduction-programs-strategies",
+        "https://www.worldwildlife.org/places/arctic/",
+        "https://permafrost.woodwellclimate.org/adaptation-strategies/",
+        "https://education.nationalgeographic.org/resource/tundra-threats-explained/"
+      ]
+    }
+  ],
+  "worksCited": [
+    "https://science.nasa.gov/climate-change/what-is-climate-change/",
+    "https://www.ncei.noaa.gov/news/weather-vs-climate",
+    "https://science.nasa.gov/climate-change/faq/what-is-the-greenhouse-effect/",
+    "https://www.europarl.europa.eu/topics/en/article/20230316STO77629/climate-change-the-greenhouse-gases-causing-global-warming",
+    "https://www.epa.gov/ghgemissions/sources-greenhouse-gas-emissions",
+    "https://science.nasa.gov/earth/earth-observatory/world-of-change/global-temperatures/",
+    "https://www.climate.gov/news-features/understanding-climate/climate-change-atmospheric-carbon-dioxide",
+    "https://science.nasa.gov/climate-change/evidence/",
+    "https://www.ipcc.ch/report/ar6/wg1/downloads/faqs/IPCC_AR6_WGI_FAQ_Chapter_03.pdf",
+    "https://en.wikipedia.org/wiki/Representative_Concentration_Pathway",
+    "https://www.ipcc.ch/report/ar6/wg1/",
+    "https://www.ipcc.ch/report/ar6/wg2/chapter/ccp6/",
+    "https://arctic.noaa.gov/report-card/report-card-2024/migratory-tundra-caribou-in-a-warmer-climate/",
+    "https://doi.org/10.1080/17518369.2017.1319109",
+    "https://doi.org/10.1098/rspb.2023.2361",
+    "https://www.iucnredlist.org/",
+    "http://education.nationalgeographic.org/resource/tundra-biome/",
+    "https://www.arcticwwf.org/the-circle/stories/everything-is-at-risk-rapidly-changing-climate-threatens-arctic-ecosystems-food-supplies-infrastructure-transportation-and-livelihoods/",
+    "https://www.sciencedirect.com/science/article/pii/S1873965225000404",
+    "https://indigenousclimatehub.ca/2024/07/arctic-resilience-inuit-communities-at-the-forefront-of-climate-change-adaptation/",
+    "https://www.epa.gov/climateleadership/ghg-reduction-programs-strategies",
+    "https://www.worldwildlife.org/places/arctic/",
+    "https://permafrost.woodwellclimate.org/adaptation-strategies/",
+    "https://education.nationalgeographic.org/resource/tundra-threats-explained/"
+  ]
+}

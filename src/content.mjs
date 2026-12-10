@@ -1,13 +1,16 @@
-// Page text and accessible labels are editorial placeholders.
+import { readFileSync } from 'node:fs';
+export const research = JSON.parse(readFileSync(new URL('./research.json', import.meta.url), 'utf8'));
+
+// The film uses excerpts from the research. Unprovided editorial labels are placeholders.
 export const interfaceText = {
-  title: '[SITE_TITLE]',
-  brand: '[STORYBOOK_TITLE]',
-  index: '[CHAPTER_INDEX]',
+  title: research.title,
+  brand: 'Arctic Tundra',
+  index: 'Contents',
   closeIndex: '[CLOSE_CHAPTER_INDEX_LABEL]',
-  indexHeading: '[CHAPTER_INDEX_HEADING]',
-  indexNav: '[CHAPTER_NAVIGATION_LABEL]',
+  indexHeading: 'Contents',
+  indexNav: 'Contents',
   skip: '[SKIP_TO_STORY_LABEL]',
-  home: '[RETURN_TO_OPENING_LABEL]',
+  home: 'Arctic Tundra',
   scroll: '[SCROLL_INSTRUCTION]',
   locatorAlt: '[REGIONAL_LOCATOR_MAP_DESCRIPTION]',
   mapCaption: '[MAP_REGION_LABEL]',
@@ -21,28 +24,28 @@ export const interfaceText = {
   studyAlt: '[CONCEPTUAL_LINE_STUDY_DESCRIPTION]'
 };
 
-export const chapters = [
-  { id: 'opening', heading: '[HERO_TITLE]', body: '[HERO_SUBTITLE]', label: '[CARIBOU_STORY_LABEL]' },
-  { id: 'location', heading: '[VALLEY_TRAILHEAD_HEADING]', body: '[MOTHER_AND_CALF_DEPARTURE_PASSAGE]', label: '[LOCATION_HEADING]' },
-  { id: 'seasons', heading: '[THAW_HEADING]', body: '[THAWED_TRAIL_PASSAGE]', label: '[SEASONS_HEADING]' },
-  { id: 'plants', heading: '[HOOFPRINTS_HEADING]', body: '[CALF_FOLLOWING_TRACKS_PASSAGE]', label: '[WILLOW_TRAIL_LABEL]' },
-  { id: 'ecology', heading: '[WILLOW_BIRD_HEADING]', body: '[PTARMIGAN_ENCOUNTER_PASSAGE]', label: '[ECOLOGICAL_CONNECTIONS_LABEL]' },
-  { id: 'animals', heading: '[RIVERBANK_HEADING]', body: '[CALF_HESITATION_PASSAGE]', label: '[MOTHER_ACROSS_RIVER_LABEL]' },
-  { id: 'ground', heading: '[SOFT_GROUND_HEADING]', body: '[CALF_TESTING_BANK_PASSAGE]', label: '[BELOW_GROUND_LABEL]' },
-  { id: 'community', heading: '[SHARED_RIVER_HEADING]', body: '[COMMUNITY_SECTION_BODY]', label: '[PEOPLE_AND_PLACE_LABEL]' },
-  { id: 'change', heading: '[CROSSING_HEADING]', body: '[CALF_CROSSING_PASSAGE]', label: '[RIVER_CROSSING_LABEL]' },
-  { id: 'closing', heading: '[CLOSING_HEADING]', body: '[FINAL_TAKEAWAY]', label: '[REUNION_LABEL]' }
+// Each shot links to the group's question that explains what the audience sees.
+const shots = [
+  ['opening', 1, 1, 'Arctic Tundra'],
+  ['location', 3, 1],
+  ['seasons', 4, 4, 'The Ice-Snow Albedo Feedback'],
+  ['plants', 5, 3, 'Vegetation & Landscape'],
+  ['ecology', 6, 4],
+  ['animals', 6, 2, 'Migratory tundra caribou'],
+  ['ground', 4, 4],
+  ['community', 7, 2],
+  ['change', 5, 4],
+  ['closing', 8, 4]
 ];
-
-export const fieldNotes = {
-  location: ['[MAP_FIELD_NOTE_LABEL]', '[LOCATION_BODY]'],
-  seasons: ['[SEASON_FIELD_NOTE_LABEL]', '[SEASONS_BODY]'],
-  plants: ['[WILLOW_FIELD_NOTE_LABEL]', '[PLANT_ADAPTATION_BODY]'],
-  ecology: ['[FOOD_WEB_FIELD_NOTE_LABEL]', '[FOOD_WEB_EXPLANATION]'],
-  animals: ['[CARIBOU_FIELD_NOTE_LABEL]', '[ANIMAL_ADAPTATION_BODY]'],
-  community: ['[COMMUNITY_IMAGE_NOTE_LABEL]'],
-  change: ['[ENVIRONMENTAL_CHANGE_FIELD_NOTE_LABEL]', '[ENVIRONMENTAL_CHANGE_BODY]']
-};
+export const chapters = shots.map(([id, sectionNumber, questionNumber, excerpt]) => {
+  const section = research.sections[sectionNumber - 1];
+  const [label, title] = section.title.split(': ');
+  return {
+    id, label: id === 'opening' ? 'Research' : label, heading: excerpt || title, body: '',
+    research: id === 'opening' ? '#research' : '#' + section.id + '-q' + questionNumber,
+    question: section.questions[questionNumber - 1], sectionTitle: section.title
+  };
+});
 
 export const film = {
   duration: 40,
@@ -58,7 +61,7 @@ export const film = {
   chapters: '[FILM_CHAPTERS_LABEL]',
   notes: '[FIELD_NOTES_LABEL]',
   closeNotes: '[CLOSE_FIELD_NOTES_LABEL]',
-  noteHeading: '[FIELD_NOTES_HEADING]',
+  noteHeading: 'Research',
   fullFile: '[OPEN_FILM_LABEL]',
   portrait: 'assets/tundra-portrait.mp4',
   wide: 'assets/tundra-wide.mp4'
