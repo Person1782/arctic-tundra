@@ -3,6 +3,8 @@ from html import escape
 import json
 from pathlib import Path
 from carousel import render_carousel
+from landscape_cover import cover_landscape
+from passage import passage
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / 'dist'
@@ -84,9 +86,11 @@ def page(title, main):
     <meta name="theme-color" content="#102c34"><link rel="icon" href="media/atlas-icon.svg" type="image/svg+xml">
     <link rel="preload" href="media/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="viewer.css">
-    <link rel="stylesheet" href="cover.css"><link rel="stylesheet" href="carousel.css"><link rel="stylesheet" href="chapter-motion.css">
+    <link rel="stylesheet" href="cover.css"><link rel="stylesheet" href="landscape-cover.css">
+    <link rel="stylesheet" href="carousel.css"><link rel="stylesheet" href="chapter-motion.css"><link rel="stylesheet" href="passage.css">
     <script src="chapter-motion.js" defer></script><script src="atlas.js" defer></script>
-    <script src="cover.js" defer></script><script src="carousel.js" defer></script><script src="viewer.js" defer></script></head><body>
+    <script src="cover.js" defer></script><script src="landscape-cover.js" defer></script>
+    <script src="carousel.js" defer></script><script src="viewer.js" defer></script><script src="passage.js" defer></script></head><body>
     <svg class="optics-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
       <filter id="atlas-optics" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
         <feImage href="media/glass-normal.png" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="rim"/>
@@ -162,17 +166,20 @@ def homepage():
         if section['number'] == 3:
             body.append(field_map())
         elif section['number'] == 5:
-            body.append(field_photo('eroding-coast.webp', 'panorama'))
+            body.append(passage('eroding-coast.webp', field_photo('eroding-coast.webp', 'passage-photo')))
         elif section['number'] == 8:
-            body.append(field_photo('rainbow.webp', 'panorama'))
+            body.append(passage('rainbow.webp', field_photo('rainbow.webp', 'passage-photo')))
     return page('Arctic Tundra', f'''
-    <section class="hero" id="overview" tabindex="-1" aria-labelledby="hero-title"><img class="hero-photo" width="1800" height="1201" src="media/aerial.webp" fetchpriority="high" alt="">
+    <div class="cover-journey" id="overview" tabindex="-1"><div class="cover-stage">
+    <section class="hero" aria-labelledby="hero-title">{cover_landscape()}
       <div class="hero-shade"></div><div class="wrapper hero-inner"><div class="hero-copy">
         <p class="kicker light"><i></i>Climate Change Research</p><h1 id="hero-title"><span class="title-word">Arctic</span> <em class="title-word">Tundra</em></h1>
         <p class="hero-lede">{escape(intro)}</p><a class="hero-button" href="#chapter-1">{icon('book')}Read the research</a>
-      </div>{gallery_invitation()}<div class="hero-location">{icon('pin')}{place}</div></div></section>
+      </div>{gallery_invitation()}
+      <span class="hero-scroll-cue"><i aria-hidden="true"></i>Scroll to explore</span>
+      <div class="hero-location">{icon('pin')}{place}</div></div></section>
     <div class="byline"><div class="wrapper byline-inner"><span class="period">Period 6</span>
-      <div class="group-names">{member_names}</div></div></div>
+      <div class="group-names">{member_names}</div></div></div></div></div>
     {render_carousel(photo_by_file)}{contents()}{''.join(body)}{works_cited()}''')
 
 

@@ -26,7 +26,7 @@ def render_carousel(photo_by_file):
 
     first = photo_by_file[files[0]]
     return f'''<section class="field-carousel" id="field-gallery" data-carousel
-      aria-labelledby="orbit-title"><div class="orbit-head">
+      aria-labelledby="orbit-title"><div class="orbit-landscape" aria-hidden="true"></div><div class="orbit-head">
       <h2 id="orbit-title">Field <em>gallery</em></h2>
       <div class="orbit-paddles" hidden><span class="orbit-hint">Drag to rotate</span>
       <button type="button" data-step="-1" aria-label="Previous photograph"><span aria-hidden="true">‹</span></button>

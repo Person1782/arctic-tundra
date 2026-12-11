@@ -6,6 +6,37 @@
   color: #edf8f6;
   background: radial-gradient(ellipse at 50% 39%, #345254 0%, #132f36 38%, #0b242c 67%, #091d25 100%);
 }
+.orbit-landscape {
+  position: absolute;
+  z-index: -2;
+  inset: -24vh 0;
+  pointer-events: none;
+  background: url("media/winter.webp") center 56% / cover no-repeat;
+  opacity: .55;
+  mix-blend-mode: luminosity;
+}
+.field-carousel::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #071d28a8 0%, #0c28303b 26%, #102d342e 58%, #061a24d9 100%);
+}
+@media screen and (min-width: 901px) and (min-height: 521px) and (prefers-reduced-motion: no-preference) {
+  @supports ((view-timeline-name: --field-gallery) and (animation-range: cover 0% cover 100%)) {
+    .field-carousel { view-timeline-name: --field-gallery; }
+    .orbit-landscape {
+      animation: gallery-terrain linear both;
+      animation-timeline: --field-gallery;
+      animation-range: cover 0% cover 100%;
+    }
+    @keyframes gallery-terrain {
+      from { transform: translateY(-22vh); }
+      to { transform: translateY(22vh); }
+    }
+  }
+}
 .field-carousel [hidden] { display: none !important; }
 .orbit-head, .orbit-foot {
   width: min(calc(100% - var(--pad) * 2), var(--wrap)); margin-inline: auto;

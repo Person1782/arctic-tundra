@@ -1,0 +1,111 @@
+/* Both plates are from Lisa Hupp's photograph, "Aerial view of the Arctic
+   Refuge landscape." The river and mountains meet on their original pixels. */
+.cover-landscape {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  background: #b1c6d0;
+  container-type: size;
+}
+.landscape-frame {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: max(100cqw, 149.8751cqh);
+  aspect-ratio: 1800 / 1201;
+  transform: translateX(-50%);
+  /* Match the cover crop while retaining more of the distant mountain range. */
+  translate: 0 min(0px, calc((100cqh - 66.7222cqw) * .13));
+}
+.landscape-frame img { display: block; width: 100%; max-width: none; height: auto; }
+.landscape-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  transform-origin: 45% 47%;
+}
+.landscape-horizon {
+  position: absolute;
+  inset: 0;
+  transform-origin: 44% 25%;
+}
+.landscape-valley {
+  /* Only stretch downhill from this cut. The two prints share their top
+     scanline at every scroll position, so the braids of the river stay intact. */
+  position: absolute;
+  inset: 39% 0 0;
+  transform-origin: 50% 0;
+  overflow: hidden;
+}
+.landscape-valley img { position: absolute; inset: auto 0 0; }
+@media (max-width: 950px), (max-height: 559px), (prefers-reduced-motion: reduce) {
+  .landscape-horizon { display: none; }
+}
+@media screen and (min-width: 951px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .cover-journey.has-landscape-motion {
+    --cover-hold: clamp(300px, 52svh, 580px);
+    --cover-travel: calc(var(--cover-hold) + min(15svh, 160px));
+    position: relative;
+    height: calc(100svh + var(--cover-hold));
+  }
+  .has-landscape-motion > .cover-stage {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+  }
+  .has-landscape-motion .hero { flex: 1; min-height: 0; }
+  .has-landscape-motion .hero-inner { height: 100%; min-height: 0; }
+  .has-landscape-motion .byline { flex: none; }
+  .has-landscape-motion .hero-copy { transform-origin: 0 75%; }
+  .has-landscape-motion .gallery-invitation { transform-origin: 34% 60%; }
+
+  /* Pinning occupies a little over half a screen. The camera keeps travelling
+     a few inches into the unpinned exit so the landscape never stops abruptly. */
+  .has-landscape-motion .landscape-sky { animation-name: sky-travel; }
+  .has-landscape-motion .landscape-horizon { animation-name: ridge-travel; }
+  .has-landscape-motion .landscape-valley { animation-name: river-travel; }
+  .has-landscape-motion .hero-copy { animation-name: cover-type-travel; }
+  .has-landscape-motion .gallery-invitation { animation-name: cover-print-travel; }
+  .has-landscape-motion :is(.landscape-sky, .landscape-horizon, .landscape-valley, .hero-copy, .gallery-invitation) {
+    animation-duration: 1s;
+    animation-fill-mode: both;
+    animation-timing-function: linear;
+    animation-play-state: paused;
+    animation-delay: var(--cover-phase, 0s);
+  }
+  @supports (animation-timeline: scroll(root)) and (animation-range: 0px 100px) {
+    .has-native-landscape :is(.landscape-sky, .landscape-horizon, .landscape-valley, .hero-copy, .gallery-invitation) {
+      animation-duration: auto;
+      animation-delay: 0s;
+      animation-play-state: running;
+      animation-timeline: scroll(root block);
+      animation-range: 0px var(--cover-travel);
+    }
+  }
+  @keyframes sky-travel {
+    from { transform: translate3d(0,0,0) scale(1); }
+    to { transform: translate3d(.6%,-4%,0) scale(1.045); }
+  }
+  @keyframes ridge-travel {
+    from { transform: translate3d(0,0,0) scale(1); }
+    to { transform: translate3d(-2.4%,-6.8%,0) scale(1.32); }
+  }
+  @keyframes river-travel {
+    from { transform: scaleY(1); }
+    to { transform: scaleY(1.28); }
+  }
+  @keyframes cover-type-travel {
+    from { transform: translate3d(0,0,0) scale(1); }
+    to { transform: translate3d(-1.2vw,-13svh,0) scale(.95); }
+  }
+  @keyframes cover-print-travel {
+    /* Use independent transform properties to keep the existing centering
+       transform and the pointer tilt on the print rig. */
+    from { translate: 0 0; scale: 1; }
+    to { translate: 3.3vw 7.3svh; scale: 1.12; }
+  }
+}
+@media print { .cover-landscape { display: none; } }

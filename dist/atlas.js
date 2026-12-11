@@ -5,26 +5,33 @@
   const glass = mast.querySelector('.mast-inner');
   const links = [...mast.querySelectorAll('nav a')];
   const progress = mast.querySelector('.reading-progress');
-  const hero = document.querySelector('.hero');
   const main = document.querySelector('main');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const wide = matchMedia('(min-width: 721px) and (min-height: 521px)');
+  const parallax = matchMedia('screen and (min-width: 901px) and (min-height: 521px) and (prefers-reduced-motion: no-preference)');
+  const gallery = document.querySelector('.field-carousel');
+  const galleryBackdrop = gallery.querySelector('.orbit-landscape');
+  const nativeGalleryScroll = CSS.supports('view-timeline-name: --field-gallery') &&
+    CSS.supports('animation-range: cover 0% cover 100%');
   const landmarks = [...document.querySelectorAll('#overview, #field-gallery, #chapters, .story-section, #field-map, #works-cited')];
   const rails = [...document.querySelectorAll('[data-photo-rail]')].map(rail => {
     const chapter = rail.closest('.story-section');
     const frames = [...rail.querySelectorAll('[data-photo-at]')].map(figure => ({
       figure,
+      image: figure.querySelector('img'),
       question: document.getElementById(chapter.id + '-q' + figure.dataset.photoAt),
-      top: 0
+      top: 0,
+      pan: null
     }));
-    return {rail, frames, active: -1};
+    return {rail, chapter, frames, active: -1, top: 0, bottom: 0};
   });
 
   let stops = [];
   let maxScroll = 1;
   let navigationLine = 0;
   let readingLine = 0;
-  let heroHeight = 0;
+  let galleryTop = 0;
+  let galleryHeight = 0;
   let glassBounds;
   let glintX;
   let selected;
@@ -57,14 +64,19 @@
       id: el.classList.contains('story-section') ? 'chapters' : el.id,
       top: el.getBoundingClientRect().top + y
     }));
-    for (const {frames} of rails) {
-      for (const frame of frames) frame.top = frame.question.getBoundingClientRect().top + y;
+    for (const sequence of rails) {
+      const rect = sequence.chapter.getBoundingClientRect();
+      sequence.top = rect.top + y;
+      sequence.bottom = rect.bottom + y;
+      for (const frame of sequence.frames) frame.top = frame.question.getBoundingClientRect().top + y;
     }
     maxScroll = Math.max(document.documentElement.scrollHeight - innerHeight, 1);
     glassBounds = glass.getBoundingClientRect();
     navigationLine = glassBounds.bottom + 32;
     readingLine = Math.max(navigationLine, Math.min(innerHeight * 0.42, 395));
-    heroHeight = hero.offsetHeight;
+    const galleryRect = gallery.getBoundingClientRect();
+    galleryTop = galleryRect.top + y;
+    galleryHeight = galleryRect.height;
     needsMeasure = false;
     moveLens();
   }
@@ -91,6 +103,23 @@
     if (focusWasInside) sequence.frames[current].figure.querySelector('a').focus({preventScroll: true});
   }
 
+  // Each photograph travels over the stretch of text it illustrates. The first
+  // begins as the chapter enters; later photos pick up at their question.
+  function panPhotos(sequence, y) {
+    if (y + innerHeight < sequence.top || y > sequence.bottom) return;
+    const {frames} = sequence;
+    for (let i = 0; i < frames.length; i++) {
+      const frame = frames[i];
+      const start = i === 0 ? sequence.top - innerHeight : frame.top - readingLine;
+      const end = frames[i + 1] ? frames[i + 1].top - readingLine : sequence.bottom;
+      const progress = Math.max(0, Math.min(1, (y - start) / Math.max(end - start, 1)));
+      const pan = ((progress - .5) * 15).toFixed(3) + '%';
+      if (pan === frame.pan) continue;
+      frame.image.style.setProperty('--photo-pan', pan);
+      frame.pan = pan;
+    }
+  }
+
   function render() {
     frameRequest = 0;
     if (needsMeasure) measure();
@@ -101,8 +130,12 @@
     const y = Math.max(0, scrollY);
     mast.classList.toggle('has-scrolled', y > 36);
     progress.style.transform = 'scaleX(' + Math.min(1, y / maxScroll) + ')';
-    if (!still.matches && y < heroHeight + innerHeight) {
-      hero.style.setProperty('--hero-drift', Math.min(26, y * 0.055).toFixed(2) + 'px');
+    if (parallax.matches) {
+      if (!nativeGalleryScroll && y + innerHeight >= galleryTop && y <= galleryTop + galleryHeight) {
+        const travel = (y - galleryTop + innerHeight) / (innerHeight + galleryHeight);
+        galleryBackdrop.style.transform = 'translateY(' + ((travel - .5) * 44).toFixed(3) + 'vh)';
+      }
+      for (const sequence of rails) panPhotos(sequence, y);
     }
     let location = 'overview';
     for (const stop of stops) {
@@ -188,6 +221,10 @@
   window.addEventListener('resize', resize);
   window.addEventListener('pageshow', resize);
   wide.addEventListener('change', configureRails);
+  parallax.addEventListener('change', () => {
+    galleryBackdrop.style.removeProperty('transform');
+    resize();
+  });
   still.addEventListener('change', () => { configureReveals(); resize(); });
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(main);
   document.fonts?.ready.then(resize);

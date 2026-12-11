@@ -1,0 +1,97 @@
+/* Each landscape is one ordinary linked photograph until its three depth
+   planes decode. The unaltered exposure also supplies the enlarged viewer. */
+.passage {
+  position: relative;
+  background: #223933;
+  isolation: isolate;
+}
+.passage-photo {
+  position: relative;
+  height: clamp(360px, 70svh, 880px);
+  color: #fff;
+}
+.passage .photo-trigger {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0;
+  background: #253c3b;
+}
+.passage .photo-trigger > img,
+.passage .passage-layer {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 49%;
+  transition: none;
+}
+.passage[data-landscape="range"] { --passage-origin: 52% 36%; }
+.passage[data-landscape="range"] .photo-trigger img { object-position: var(--passage-origin); }
+.passage .photo-trigger:hover > img { transform: none; }
+.passage .photo-trigger::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(0deg, #071515b0, transparent 30%),
+              linear-gradient(90deg, #10201b29, transparent 55%);
+}
+.passage .photo-trigger:focus-visible {
+  outline: 3px solid #d1fff3;
+  outline-offset: -7px;
+}
+.passage-photo > figcaption {
+  position: absolute;
+  bottom: clamp(25px, 5vh, 74px);
+  left: max(var(--pad), calc((100% - var(--wrap)) / 2));
+  max-width: min(47ch,calc(100% - 2 * var(--pad) - 48px));
+  text-shadow: 0 1px 7px #061b18da;
+  pointer-events: none;
+}
+.passage-photo > figcaption > span {
+  display: block;
+  max-width: 32ch;
+  margin-bottom: .32em;
+  font: 400 clamp(1.42rem,2.02vw,2.35rem)/1.05 var(--serif);
+  text-wrap: balance;
+}
+.passage-photo figcaption > a {
+  pointer-events: auto;
+  color: #f6fbf8;
+  font-size: .95rem;
+  text-decoration-color: #f7fff988;
+}
+.passage .photo-zoom {
+  z-index: 1;
+  right: max(var(--pad),calc((100% - var(--wrap)) / 2));
+  bottom: clamp(25px,5vh,74px);
+}
+.passage-camera {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.passage .passage-layer {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+  transform-origin: var(--passage-origin, 47% 48%);
+  backface-visibility: hidden;
+}
+.passage[data-landscape="range"] .passage-near { transform-origin: 80% 88%; }
+@media screen and (min-width: 901px) and (min-height: 521px) and (prefers-reduced-motion: no-preference) {
+  .passage[data-travel] { height: 134svh; }
+  .passage[data-travel] .passage-photo { position: sticky; top: 0; height: 100svh; }
+  .passage[data-plates] .passage-camera { display: block; }
+  .passage[data-plates] .photo-trigger > img { opacity: 0; }
+}
+@media print {
+  .passage, .passage-photo { position: static; height: auto; }
+  .passage-camera, .passage .photo-trigger::after { display: none; }
+  .passage .photo-trigger > img { opacity: 1; max-height: 32vh; }
+  .passage-photo > figcaption { position: static; max-width: none; color: #172b2a; text-shadow: none; }
+  .passage-photo figcaption > a { color: inherit; }
+}

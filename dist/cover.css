@@ -22,6 +22,49 @@
   -webkit-tap-highlight-color: transparent;
 }
 .gallery-invitation:focus-visible { outline-color: #dcfff0; outline-offset: 23px; }
+.hero-scroll-cue { display: none; }
+@media screen and (min-width: 951px) and (min-height: 521px) {
+  .hero-scroll-cue {
+    position: absolute;
+    left: var(--pad);
+    bottom: 21px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #f4fffc;
+    font: 550 .93rem/1.2 var(--sans);
+    text-shadow: 0 1px 5px #071a22;
+  }
+  .hero-scroll-cue i {
+    display: block;
+    width: 2px;
+    height: 25px;
+    border-radius: 2px;
+    background: #ffffff55;
+  }
+  .hero-scroll-cue i::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 9px;
+    border-radius: inherit;
+    background: #e0fff1;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .has-landscape-motion .hero-scroll-cue i::before {
+    animation: scroll-mark 1s linear var(--cover-phase, 0s) both paused;
+  }
+  @supports (animation-timeline: scroll(root)) and (animation-range: 0px 100px) {
+    .has-native-landscape .hero-scroll-cue i::before {
+      animation-duration: auto;
+      animation-play-state: running;
+      animation-timeline: scroll(root block);
+      animation-range: 0px var(--cover-travel);
+    }
+  }
+  @keyframes scroll-mark { to { transform: translateY(16px); } }
+}
 .prints-arrival,.prints-rig {
   display: block;
   position: absolute;

@@ -34,7 +34,8 @@
   hero.addEventListener('pointermove', event => {
     if (!canMove.matches || event.pointerType !== 'mouse') return;
     targetX = 2 * event.clientX / innerWidth - 1;
-    targetY = Math.min(1, Math.max(-1, 2 * (event.clientY + scrollY) / heroHeight - 1));
+    const localY = event.clientY - hero.getBoundingClientRect().top;
+    targetY = Math.min(1, Math.max(-1, 2 * localY / heroHeight - 1));
     schedule();
   }, {passive: true});
   hero.addEventListener('pointerleave', () => { targetX = 0; targetY = 0; schedule(); });

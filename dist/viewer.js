@@ -37,7 +37,8 @@
     animation?.cancel();
     animation = null;
     if (reduced.matches || !photo.animate) return;
-    const small = opener.querySelector('img').getBoundingClientRect();
+    const frame = opener.classList.contains('photo-trigger') ? opener : opener.querySelector('img');
+    const small = frame.getBoundingClientRect();
     const large = photo.getBoundingClientRect();
     if (!small.width || !small.height || !large.width || !large.height) return;
     const isPhoto = !opener.closest('.map-figure, .diagram');

@@ -46,45 +46,8 @@
     transition: opacity .29s .12s ease-out;
   }
 
-  .panorama.has-depth .photo-trigger {
-    background: linear-gradient(135deg, #10262e, #27474c 56%, #102329);
-    cursor: zoom-in;
-  }
-  .panorama.has-depth .pano-camera {
-    perspective: 1150px;
-    clip-path: inset(var(--pano-matte-y, 0%) var(--pano-matte-x, 0%) round var(--pano-radius, 0px));
-  }
-  .panorama.has-depth .pano-camera img {
-    transform: translate3d(var(--pano-x, 0%), var(--pano-y, 0%), 0)
-               rotateY(var(--pano-yaw, 0deg)) scale(var(--pano-scale, 1.13));
-    transform-origin: center;
+  .story-photo .photo-trigger img {
+    transform: translateY(var(--photo-pan, 0%)) scale(1.16);
     transition: none;
   }
-  /* A native view timeline lets the compositor sample as fast as the monitor.
-     The JavaScript fallback writes the same camera pose on scroll. */
-  @supports ((view-timeline-name: --panorama-visit) and (animation-range: cover 0% cover 100%)) {
-    .panorama.has-depth { view-timeline-name: --panorama-visit; }
-    .panorama.has-depth .pano-camera,
-    .panorama.has-depth .pano-camera img {
-      animation-duration: 1ms;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --panorama-visit;
-      animation-range: cover 0% cover 100%;
-    }
-    .panorama.has-depth .pano-camera { animation-name: panorama-aperture; }
-    .panorama.has-depth .pano-camera img { animation-name: panorama-camera; }
-  }
 }
-.pano-camera { display: block; width: 100%; height: 100%; overflow: hidden; }
-@keyframes panorama-aperture {
-  0%   { clip-path: inset(7% 7% round 32px); }
-  36%, 65% { clip-path: inset(0% 0% round 0); }
-  100% { clip-path: inset(7% 7% round 32px); }
-}
-@keyframes panorama-camera {
-  0%   { transform: translate3d(-2%, -7%, 0) rotateY(-4deg) scale(1.23); }
-  50%  { transform: translate3d(0%, 0%, 0) rotateY(0deg) scale(1.13); }
-  100% { transform: translate3d(2%, 7%, 0) rotateY(4deg) scale(1.23); }
-}
-@media print { .pano-camera { overflow: visible; } }
