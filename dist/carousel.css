@@ -1,152 +1,186 @@
-/* Native horizontal contact sheet is the fallback; enhancement unfolds the photos in depth. */
+/* A continuous, native horizontal gallery before script loads. Every photograph
+   has its own visible caption and a working link to the original exposure. */
 .field-carousel {
-  --orbit-width: clamp(290px, 49vw, 780px);
-  position: relative; isolation: isolate; overflow: clip;
-  margin: 0; padding: clamp(38px, 5vw, 77px) 0 clamp(34px, 4.5vw, 64px);
-  color: #edf8f6;
-  background: radial-gradient(ellipse at 50% 39%, #345254 0%, #132f36 38%, #0b242c 67%, #091d25 100%);
+  --gallery-margin: clamp(24px, 5vw, 122px);
+  --gallery-height: max(520px, 100svh);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: #fff;
+  background: #122327;
+  scroll-margin-top: calc(0px - var(--anchor-gap));
 }
-.orbit-landscape {
-  position: absolute;
-  z-index: -2;
-  inset: -24vh 0;
+.field-carousel [hidden] { display: none !important; }
+.orbit-head, .orbit-foot, .orbit-paddles { position: absolute; z-index: 3; pointer-events: none; }
+.orbit-head { left: var(--gallery-margin); top: calc(var(--anchor-gap) + clamp(16px, 2.3vh, 35px)); }
+.orbit-head h2 {
+  color: #fffefa;
+  font: 400 clamp(3.5rem, 5.8vw, 7.6rem)/.96 var(--serif);
+  letter-spacing: -.035em;
+  text-shadow: 0 2px 15px #00101685;
+}
+.orbit-head em { color: #c8f0de; }
+.orbit-stage {
+  position: relative; z-index: 0; height: var(--gallery-height);
+  overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+  scrollbar-color: #7a9791 #173037;
+}
+.orbit-stage:focus-visible { outline: 3px solid #ccffe9; outline-offset: -5px; }
+.orbit-room { display: flex; width: 100%; height: 100%; }
+.orbit-slot { position: relative; flex: 0 0 100%; min-width: 0; height: 100%; scroll-snap-align: start; }
+.orbit-card, .orbit-open, .orbit-plane, .orbit-plane > img { display: block; width: 100%; height: 100%; }
+.orbit-card, .orbit-open { position: relative; }
+.orbit-open { overflow: hidden; color: inherit; cursor: zoom-in; }
+.orbit-open:focus-visible { outline: 3px solid #cbffe9; outline-offset: -7px; }
+.orbit-plane {
+  --focal-point: 50% 50%;
+  position: relative;
+  overflow: hidden;
   pointer-events: none;
-  background: url("media/winter.webp") center 56% / cover no-repeat;
-  opacity: .55;
-  mix-blend-mode: luminosity;
 }
+.orbit-plane > img { object-fit: cover; object-position: var(--focal-point); user-select: none; }
+.orbit-card[data-index='0'] .orbit-plane {
+  --focal-point: 50% 8%;
+  --headroom: clamp(34px, 6.4vh, 70px);
+}
+/* Keep the antlers below the floating navigation. Reflect only the texture
+   along the top edge to continue the grass into the small area above the frame. */
+.orbit-card[data-index='0'] .orbit-plane > img {
+  height: calc(100% - var(--headroom)); margin-top: var(--headroom);
+}
+.orbit-card[data-index='0'] .orbit-plane::before {
+  content: ""; position: absolute; inset: var(--headroom) 0 0;
+  transform-origin: top; transform: scaleY(-1);
+  background: url("media/caribou.webp") var(--focal-point) / cover;
+}
+.orbit-card[data-index='2'] .orbit-plane { --focal-point: 50% 58%; }
+.orbit-card[data-index='3'] .orbit-plane { --focal-point: 50% 44%; }
+.orbit-card[data-index='4'] .orbit-plane { --focal-point: 50% 36%; }
+.orbit-card[data-index='5'] .orbit-plane { --focal-point: 52% 60%; }
+.orbit-card figcaption, .orbit-caption {
+  color: #fffefa;
+  font: 400 clamp(1.85rem, 3vw, 3.55rem)/1.04 var(--serif);
+  letter-spacing: -.018em;
+  text-shadow: 0 2px 10px #05191b7d;
+}
+.orbit-caption > span, .orbit-card figcaption > span { display: block; text-wrap: balance; }
+.orbit-caption a, .orbit-card figcaption a {
+  display: inline-block; color: #e4f2eb; font: 550 clamp(.95rem,1.05vw,1.17rem)/1.35 var(--sans);
+  letter-spacing: .012em; text-underline-offset: .23em;
+  text-decoration-color: #d9f4e68c;
+}
+.orbit-card figcaption {
+  position: absolute; z-index: 1; inset: auto 0 0;
+  padding: 70px var(--gallery-margin) max(34px, 6svh);
+  background: linear-gradient(0deg,#071a20ee 0%,#071a20bd 55%,transparent);
+  pointer-events: none;
+}
+.orbit-card figcaption a, .orbit-caption a { pointer-events: auto; }
 .field-carousel::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
+  content: ""; position: absolute; z-index: 2; inset: 0;
+  background: linear-gradient(153deg,#08191fd4 0%,#0b1a2075 18%,transparent 42%),
+              linear-gradient(180deg,#0a1c2133 0%,transparent 30%);
   pointer-events: none;
-  background: linear-gradient(180deg, #071d28a8 0%, #0c28303b 26%, #102d342e 58%, #061a24d9 100%);
 }
-@media screen and (min-width: 901px) and (min-height: 521px) and (prefers-reduced-motion: no-preference) {
-  @supports ((view-timeline-name: --field-gallery) and (animation-range: cover 0% cover 100%)) {
-    .field-carousel { view-timeline-name: --field-gallery; }
-    .orbit-landscape {
-      animation: gallery-terrain linear both;
+.field-carousel.is-ready::after {
+  content: ""; position: absolute; z-index: 2; inset: 38% 0 0;
+  background: linear-gradient(0deg,#07191ff2 0%,#07171ccd 13%,#07191fc2 27%,#07191f59 56%,transparent 86%);
+  pointer-events: none;
+}
+.field-carousel.is-ready .orbit-stage {
+  overflow: hidden; scroll-snap-type: none; touch-action: pan-y;
+  user-select: none; cursor: grab;
+}
+.field-carousel.is-ready .orbit-room { display: block; position: relative; pointer-events: none; }
+.field-carousel.is-ready .orbit-slot { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.field-carousel.is-ready .orbit-open { cursor: grab; }
+.field-carousel.is-ready .orbit-slot::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg,#0820275c,transparent 13%,transparent 85%,#071a214a);
+  box-shadow: inset 1px 0 0 #eefdf5c9, inset -1px 0 0 #0719238a;
+  opacity: var(--fold,0);
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .field-carousel.is-ready .orbit-plane { translate: 0 var(--orbit-elevation, 0%); }
+  @supports (animation-timeline: view()) and (animation-range: cover 0% cover 100%) {
+    .field-carousel.is-ready { view-timeline-name: --field-gallery; }
+    .field-carousel.is-ready .orbit-plane {
+      animation: orbit-altitude linear both;
       animation-timeline: --field-gallery;
       animation-range: cover 0% cover 100%;
     }
-    @keyframes gallery-terrain {
-      from { transform: translateY(-22vh); }
-      to { transform: translateY(22vh); }
+    @keyframes orbit-altitude {
+      from { translate: 0 -3.5%; }
+      to { translate: 0 3.5%; }
     }
   }
 }
-.field-carousel [hidden] { display: none !important; }
-.orbit-head, .orbit-foot {
-  width: min(calc(100% - var(--pad) * 2), var(--wrap)); margin-inline: auto;
-  display: flex; align-items: center; justify-content: space-between; gap: 18px;
-}
-.orbit-head h2 {
-  margin: 0; color: #f0f4ee; font: 400 clamp(3.35rem, 5.6vw, 6.4rem)/.98 var(--serif);
-  letter-spacing: -.035em;
-}
-.orbit-head h2 em { color: #b2e9df; }
-.orbit-paddles { display: flex; gap: 9px; align-items: center; }
-.orbit-hint { margin-inline-end: 8px; color: #bfd9d5; font-size: .94rem; }
-.orbit-paddles button {
-  display: grid; place-items: center; height: 46px; width: 46px; border-radius: 50%;
-  border: 1px solid #dcfffe61; color: #e7f8f7; cursor: pointer;
-  background: linear-gradient(145deg, #b9e4e42e, #64909b17 70%, #76b1b62b);
-  box-shadow: inset 0 1px 1.5px #dbfffe7a, 0 3px 8px #06101745;
-  transition: transform .23s ease, background-color .23s ease;
-}
-.orbit-paddles button span {
-  display: block; font: 300 37px/.65 var(--sans); transform: translateY(-2px);
-}
-.orbit-paddles button:hover { background-color: #bcece627; transform: translateY(-2px); }
-.orbit-paddles button:active { transform: scale(.93); }
-.orbit-stage {
-  position: relative; overflow-x: auto; scroll-snap-type: x proximity;
-  margin-block: clamp(12px, 2vw, 27px);
-  scrollbar-color: #709998 #163037;
-}
-.orbit-stage:focus-visible { outline: 2px solid #a4e3d8; outline-offset: -3px; }
-.orbit-room { display: flex; padding: 3px var(--pad) 13px; gap: 22px; }
-.orbit-slot { min-width: 0; flex: 0 0 var(--orbit-width); scroll-snap-align: center; }
-.orbit-card { margin: 0; min-width: 0; }
-.orbit-open {
-  position: relative; isolation: isolate; display: block; overflow: hidden;
-  height: auto; aspect-ratio: 1.73;
-  border-radius: clamp(12px, 1.25vw, 22px); border: 1px solid #ddfafa94;
-  background: #365154; color: inherit; cursor: zoom-in;
-}
-.orbit-open > img { display: block; height: 100%; width: 100%; object-fit: cover; pointer-events: none; user-select: none; }
-.orbit-open:focus-visible { outline: 3px solid #b9ffeb; outline-offset: -5px; }
-.orbit-card figcaption { margin: 9px 0 4px; }
-.orbit-card figcaption a, .orbit-caption a { color: #b3d4cf; }
-.orbit-coating {
-  position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-  background: linear-gradient(112deg,#d0f8fa30,transparent 19%,transparent 55%,#08212b96);
-  box-shadow: inset 0 2px 1px #fff9, inset 1px 0 2px #e7fffd8c, inset -1px -1px 1px #c7f8f06b;
-}
-.field-carousel.is-ready .orbit-stage {
-  height: calc(var(--orbit-width) / 1.73 + clamp(47px, 5.3vw, 92px));
-  overflow: hidden; scroll-snap-type: none; touch-action: pan-y;
-  margin-block: clamp(7px, .9vw, 22px) 7px; user-select: none; cursor: grab;
-}
-.field-carousel.is-dragging .orbit-stage, .field-carousel.is-dragging .orbit-open { cursor: grabbing; }
-.field-carousel.is-ready .orbit-stage::before {
-  content: ''; position: absolute; inset: 75% 12% -4%; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 52%, #55b8b224 0%, #92dfcd10 38%, transparent 69%);
-}
-.field-carousel.is-ready .orbit-room {
-  display: block; position: absolute; inset: 0; padding: 0; pointer-events: none;
-}
-/* Independent 2D stacking contexts share a projection point. This keeps hit
-   testing identical to the visible face order where two cards overlap. */
-.field-carousel.is-ready .orbit-slot {
-  position: absolute; inset: 0; pointer-events: none;
-  perspective: clamp(980px, 101vw, 1680px); perspective-origin: 50% 45%;
-}
-.field-carousel.is-ready .orbit-card {
-  position: absolute; width: var(--orbit-width); left: 50%; top: 50%;
-  aspect-ratio: 1.73; backface-visibility: hidden;
-}
-.field-carousel.is-ready .orbit-open {
-  height: 100%; box-shadow: 0 14px 34px -9px #05171d82, inset 0 1px 1px #f0fffdb3;
-}
+.field-carousel.is-ready .orbit-plane { position: absolute; inset: -4% 0; height: 108%; }
+.field-carousel.is-ready .orbit-open:focus-visible { outline-offset: -6px; }
 .field-carousel.is-ready .orbit-card figcaption { display: none; }
-.field-carousel.is-ready .orbit-card[aria-hidden='true'] .orbit-open { cursor: pointer; }
-.field-carousel.is-moving .orbit-card { will-change: transform, opacity; }
-.orbit-foot { min-height: 72px; padding-top: 14px; border-top: 1px solid #bfefe333; }
-.orbit-info { display: flex; align-items: center; gap: clamp(16px, 2.2vw, 36px); min-width: 0; }
+.field-carousel.is-dragging .orbit-open, .field-carousel.is-dragging .orbit-stage { cursor: grabbing; }
+.orbit-paddles {
+  display: flex; justify-content: space-between; align-items: center;
+  top: 49%; inset-inline: 0; transform: translateY(-50%);
+}
+.orbit-paddles button {
+  height: 49px; min-width: 64px; padding-inline: 14px; position: relative;
+  border: 1px solid #f0fff57a; background: #10272bd9;
+  box-shadow: inset 0 1px 0 #eafffb4a, 0 3px 15px #00141830;
+  color: #fff; cursor: pointer; pointer-events: auto;
+  font: 600 .96rem/1 var(--sans);
+  transition: padding .25s ease, background-color .25s ease;
+}
+.orbit-paddles button:first-child { border-radius: 0 24px 24px 0; border-left: 0; }
+.orbit-paddles button:last-child { border-radius: 24px 0 0 24px; border-right: 0; }
+.orbit-paddles button:hover { padding-inline: 21px; background: #10272bf2; }
+.orbit-foot {
+  display: flex; align-items: end; justify-content: space-between;
+  gap: clamp(20px, 4vw, 90px);
+  inset: auto var(--gallery-margin) clamp(26px, 5.3svh, 74px);
+}
+.orbit-info { max-width: min(45vw, 680px); }
+.orbit-count, .orbit-hint {
+  font: 550 .96rem/1.2 var(--sans); color: #f7fff9; letter-spacing: .045em;
+}
 .orbit-count {
-  flex: none; font: 550 .97rem/1.4 var(--sans); letter-spacing: .08em; font-variant-numeric: tabular-nums; color: #ecfbfa;
+  display: block; margin-bottom: .65rem; font-variant-numeric: tabular-nums;
 }
-.orbit-count span { color: #a1bcb9; }
-.orbit-caption { display: grid; gap: 2px; font-size: 1.12rem; line-height: 1.31; }
-.orbit-caption a { justify-self: start; font: 450 .89rem/1.4 var(--sans); text-underline-offset: 3px; }
-.orbit-selectors { flex: none; display: flex; align-items: center; }
+.orbit-count span { color: #cee4de; }
+.orbit-film { flex: none; display: grid; justify-items: end; gap: 11px; }
+.orbit-hint { color: #e3efe9; }
+.orbit-selectors {
+  display: flex; gap: clamp(3px, .32vw, 7px); perspective: 840px;
+  pointer-events: auto;
+}
 .orbit-selectors button {
-  display: grid; place-items: center; background: transparent; border: none; cursor: pointer;
-  height: 42px; min-width: 22px; padding: 0 2px;
+  position: relative; width: clamp(32px, 3.8vw, 75px); height: clamp(32px, 3vw, 53px); padding: 0;
+  border: 1px solid #ffffff6b; border-radius: 6px; overflow: hidden;
+  background: #273c40; cursor: pointer;
+  box-shadow: 0 5px 12px #061c2090;
+  transform: perspective(380px) rotateY(-13deg);
+  transition: transform .38s var(--ease), border-color .2s;
 }
-.orbit-selectors button span {
-  height: 5px; width: 5px; border-radius: 5px; background: #8ca8a7;
-  transition: width .24s ease, background-color .24s ease;
+.orbit-selectors img {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+  opacity: .82; transition: opacity .2s;
 }
-.orbit-selectors button[aria-current='true'] span { width: 20px; background: #bcefe3; }
-.field-carousel button:focus-visible { outline: 2px solid #b9ffeb; outline-offset: 2px; }
-@media (max-width: 650px) {
-  .field-carousel { --orbit-width: min(68vw, 410px); }
-  .orbit-head h2 { font-size: 3.15rem; }
-  .orbit-paddles button { height: 40px; width: 40px; }
+.orbit-selectors [aria-current='true'], .orbit-selectors button:hover {
+  border: 2px solid #d9ffea; transform: translateY(-4px) rotateY(0);
+}
+.orbit-selectors [aria-current='true'] img, .orbit-selectors button:hover img { opacity: 1; }
+.field-carousel button:focus-visible { outline: 2px solid #d9fff1; outline-offset: 4px; }
+@media (max-width: 740px) {
+  .field-carousel { --gallery-height: max(570px, 92svh); }
+  .orbit-foot { flex-direction: column; align-items: flex-start; gap: 18px; }
+  .orbit-info { max-width: 100%; }
+  .orbit-film { justify-items: start; }
   .orbit-hint { display: none; }
-  .orbit-foot { flex-wrap: wrap; gap: 8px 16px; align-items: start; }
-  .orbit-caption { font-size: 1rem; }
+  .orbit-paddles button { height: 40px; min-width: 46px; padding-inline: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .field-carousel button, .orbit-selectors button span { transition: none; }
+  .field-carousel button, .orbit-selectors img { transition: none; }
+  .orbit-film { perspective: none; }
+  .orbit-selectors button, .orbit-selectors button:hover, .orbit-selectors [aria-current='true'] { transform: none; }
 }
-@media print {
-  .field-carousel { background: none; color: black; padding: 12pt 0; }
-  .orbit-head h2,.orbit-head h2 em { color: black; }
-  .field-carousel .orbit-paddles,.field-carousel .orbit-stage,.field-carousel .orbit-foot { display: none; }
-  .field-carousel { display: none; }
-}
+@media print { .field-carousel { display: none; } }

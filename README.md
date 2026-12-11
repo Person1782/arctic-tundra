@@ -4,7 +4,7 @@ A single scrolling website for the Period 6 climate change project by Rishab Man
 
 [Open the website](https://arctic-tundra-research-atlas.hcl-sandbox-2667.chatgpt.site)
 
-Scroll down from the cover to move through the Arctic landscape. The foreground and horizon move at different speeds. The coastal bluff and Brooks Range photographs later in the article use the same scroll interaction. In the field gallery, drag a photograph or swipe horizontally on a trackpad to rotate the carousel. The arrow keys work when the gallery has focus.
+Scroll down from the cover to move through the Arctic landscape and expand the caribou photograph. The chapter photographs fill the desktop viewport while each question scrolls into view. Drag or swipe sideways in the field gallery to browse the photographs. The arrow keys work when the gallery has focus.
 
 ## Open offline
 

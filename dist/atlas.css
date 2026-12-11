@@ -228,6 +228,43 @@ section[tabindex="-1"]:focus { outline: none; }
 }
 .chapter-thumb { width: 45px; height: 38px; flex: none; object-fit: cover; border-radius: 8px; }
 .chapter-number { color: var(--tide); font-size: .85rem; font-weight: 670; font-variant-numeric: tabular-nums; }
+.contents-landscape { display: none; }
+@media screen and (min-width: 951px) {
+  .contents {
+    position: relative; isolation: isolate; overflow: hidden;
+    width: 100%; padding: clamp(65px,11vh,145px) 5.3vw;
+    min-height: clamp(510px,79svh,880px);
+    grid-template-columns: minmax(0,.74fr) minmax(0,1.26fr); align-items: end;
+    background: #24474d;
+  }
+  .contents-landscape, .contents-landscape img, .contents::before {
+    position: absolute; display: block; inset: 0; width: 100%; height: 100%;
+  }
+  .contents-landscape {
+    z-index: -2; overflow: hidden; pointer-events: none;
+    background: url("media/tundra.webp") center 49% / cover no-repeat;
+  }
+  .contents-landscape img { object-fit: cover; object-position: center 44%; }
+  .contents::before {
+    z-index: -1; content: ""; pointer-events: none;
+    background: linear-gradient(0deg,#091e25bf,transparent 64%),linear-gradient(90deg,#081b2596,transparent 60%);
+  }
+  .contents h2 { color: #fff; font-size: clamp(4.8rem,7.8vw,10.4rem); text-shadow: 0 2px 12px #0a252d80; }
+  .contents-list {
+    align-self: center; padding: clamp(13px,1.85vw,35px);
+    gap: 0 clamp(14px,2.1vw,36px); border-radius: clamp(12px,1.4vw,24px);
+    border: 1px solid #fff; background: #f1f6f1f5; box-shadow: 0 18px 70px -30px #03151eca;
+  }
+  .contents-list a {
+    border: 0; border-top: 1px solid #bdcecb; border-radius: 0; background: none;
+    padding: clamp(12px,1.1vw,23px) 0; box-shadow: none;
+    gap: clamp(6px,.8vw,15px); min-height: clamp(79px,10svh,119px);
+    color: #142e32; font-size: clamp(1rem,1.2vw,1.4rem);
+  }
+  .contents-list li:nth-child(-n+2) a { border-color: transparent; }
+  .contents-list a:is(:hover,:focus-visible) { box-shadow: none; color: #085f5b; }
+  .contents-list .chapter-thumb { width: clamp(34px,3.3vw,60px); height: clamp(44px,4.4vw,76px); border-radius: 4px; }
+}
 .contents-list a:hover, .contents-list a:focus-visible { border-color: #7ba5a7; box-shadow: inset 0 1px 0 #fff, 0 4px 12px #1e535b15; }
 .story-section { padding-block: clamp(53px,6.3vw,100px); border-top: 1px solid #cbdddc; }
 #chapter-2, #chapter-6 { background: linear-gradient(160deg,#e7f1f1,#f2f7f5 80%); }
@@ -318,6 +355,93 @@ section[tabindex="-1"]:focus { outline: none; }
 .map-figure > a { border: 5px solid #fbfffc94; box-shadow: 0 12px 34px #335f651c, 0 0 0 1px #9fbdbe9c; }
 .map-figure img { width: 100%; }
 .map-figure figcaption { display: flex; justify-content: space-between; gap: 10px; }
+
+/* The baseline is the same polar stereographic print used by the viewer.
+   The ring is registered to the town at 156.78861° W, 71.29056° N. */
+.map-location-ring {
+  position: absolute;
+  left: 55.75583%;
+  top: 62.85125%;
+  width: clamp(14px, 1.7vw, 42px);
+  aspect-ratio: 1;
+  border: 1px solid #a14328b5;
+  border-radius: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+@media screen and (min-width: 901px) {
+  .map-section {
+    position: relative;
+    padding: 0;
+    border: 0;
+    background: #bfd6d8;
+  }
+  .map-section .map-layout {
+    display: grid;
+    grid-template: auto / minmax(0, 1fr);
+    width: 100%;
+    gap: 0;
+    padding: 0;
+    isolation: isolate;
+  }
+  .map-copy, .map-figure { grid-area: 1 / 1; }
+  .map-copy {
+    z-index: 1;
+    margin-inline-start: var(--pad);
+    padding-block: 5%;
+    justify-self: start;
+    align-self: center;
+    width: 36%;
+    pointer-events: none;
+  }
+  .map-copy .underlink { pointer-events: auto; color: #1e5056; }
+  .map-copy h2 {
+    margin: 17px 0 24px;
+    color: #173a3c;
+    font-size: clamp(3.75rem, 6.8vw, 8.6rem);
+    line-height: .94;
+  }
+  .map-copy h2 em { display: block; color: #245b59; }
+  .map-section .map-figure { position: relative; width: 100%; }
+  .map-figure > a { border: 0; border-radius: 0; box-shadow: none; }
+  .map-figure > a:focus-visible { outline-offset: -4px; }
+  .map-figure .enlarge {
+    right: clamp(24px, 3.2vw, 64px);
+    bottom: clamp(24px, 3vw, 55px);
+    width: 46px; height: 46px;
+  }
+  .map-figure figcaption {
+    position: absolute;
+    left: var(--pad); bottom: clamp(23px, 3.1vw, 70px);
+    display: grid;
+    gap: 1px;
+    margin: 0;
+    padding: 9px 14px;
+    border-left: 2px solid #386366;
+    color: #21464b;
+    background: #eff6ecbe;
+    border-radius: 0 7px 7px 0;
+    pointer-events: none;
+  }
+  .map-figure figcaption a { pointer-events: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-figure.reveal-shown .map-location-ring::after {
+    display: block;
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border: 1px solid #a14328;
+    border-radius: 50%;
+    animation: locate-town 2.4s ease-out 2 both;
+  }
+  @keyframes locate-town {
+    0% { opacity: 0; transform: scale(.45); }
+    23% { opacity: .85; }
+    100% { opacity: 0; transform: scale(2.25); }
+  }
+}
+@media print { .map-location-ring { display: none; } }
 
 .source-section { border-top: 1px solid #c2d5d6; background: #eaf2f2; }
 .source-page { max-width: 1090px; padding-block: clamp(48px,6vw,85px); }

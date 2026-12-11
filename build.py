@@ -28,7 +28,7 @@ chapter_sequences = {
     2: [(2, 'air-flasks.webp')],
     3: [(3, 'plants-closeup.webp')],
     4: [(2, 'albedo-rack.webp'), (4, 'methane-ice.webp')],
-    6: [(2, 'herd.webp')],
+    6: [(2, 'herd.webp'), (4, 'snowy-owl.webp'), (5, 'arctic-fox.webp')],
     7: [(3, 'fish-rack.webp')],
     8: [(3, 'wildfire-survey.webp')],
 }
@@ -59,7 +59,7 @@ def logo():
 
 
 def brand():
-    return f'<a class="brand" href="#overview" aria-label="Tundra Atlas home">{logo()}<span>Tundra Atlas</span></a>'
+    return f'<a class="brand" href="#overview" aria-label="Arctic Tundra home">{logo()}<span>Arctic Tundra</span></a>'
 
 
 def header():
@@ -81,7 +81,7 @@ def footer():
 
 def page(title, main):
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{escape(title)} | Tundra Atlas</title>
+    <title>{escape(title)} | Climate Change Research</title>
     <meta name="description" content="Climate Change Research on Arctic Tundra, a Period 6 project.">
     <meta name="theme-color" content="#102c34"><link rel="icon" href="media/atlas-icon.svg" type="image/svg+xml">
     <link rel="preload" href="media/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
@@ -125,12 +125,10 @@ def source_link(url, title):
 def field_map():
     return f'''<section class="map-section" id="field-map" tabindex="-1" aria-labelledby="map-title">
       <div class="wrapper map-layout"><div class="map-copy"><p class="kicker"><i></i>Field map</p>
-      <h2 id="map-title">The North Slope <br>of <em>Alaska</em></h2>
-      <dl class="map-facts"><div><dt>Community</dt><dd>Utqiaġvik, Alaska</dd></div>
-      <div><dt>Indigenous people</dt><dd>Iñupiat</dd></div><div><dt>Local livelihoods</dt><dd>Subsistence hunting, fishing and whaling</dd></div></dl>
-      <a class="underlink" href="{community_source}">Community profile · North Slope Borough</a></div>
+      <h2 id="map-title">Utqiaġvik, <em>Alaska</em></h2>
+      <a class="underlink" href="{community_source}">North Slope Borough</a></div>
       <figure class="map-figure"><a href="media/field-map.webp" data-viewer aria-label="Enlarge the Arctic locator map">
-      <img src="media/field-map.webp" width="1350" height="990" loading="lazy" alt="Polar map of the Arctic Circle marking Utqiaġvik on the northern coast of Alaska."><span class="enlarge">{icon('expand')}</span></a>
+      <img src="media/field-map.webp" width="2400" height="1248" loading="lazy" alt="Arctic Circle and Utqiaġvik, Alaska"><span class="map-location-ring" aria-hidden="true"></span><span class="enlarge">{icon('expand')}</span></a>
       <figcaption>Polar locator map <span>Map data · {source_link(map_source, 'Natural Earth')}</span></figcaption></figure>
       </div></section>'''
 
@@ -142,6 +140,7 @@ def contents():
         links.append(f'''<li><a href="#chapter-{number}">{img(chapter_photos[number-1], cls='chapter-thumb')}<span class="chapter-number">{number:02}</span>
           <span>{escape(section['title'])}</span></a></li>''')
     return f'''<nav class="contents wrapper" id="chapters" tabindex="-1" aria-labelledby="contents-title">
+      <div class="contents-landscape" aria-hidden="true"></div>
       <h2 id="contents-title">Contents</h2><ol class="contents-list">{''.join(links)}</ol></nav>'''
 
 
@@ -210,11 +209,10 @@ def diagram(i):
     if i == 0:
         file, title, credit, w, h = ('ice-snow-albedo-feedback.png', 'Melting sea ice positive feedback loop',
           source_link(ice_source, 'allison · Wikimedia Commons') + ' · ' + source_link(license_url, 'CC BY-SA 4.0'), 726, 423)
-        alt = 'A loop links melting sea ice to more open water, more heat absorbed, further warming and more sea ice melting.'
     else:
         file, title, credit, w, h = ('permafrost-carbon-feedback.png', 'The permafrost positive feedback loop',
           source_link(carbon_source, 'University of Edinburgh · The Arctic Institute'), 604, 470)
-        alt = 'Arrows connect warming, permafrost thaw, microbial decomposition and greenhouse gas release back to warming.'
+    alt = escape(sections[3]['entries'][3]['answer'][i], quote=True)
     return f'''<figure class="diagram"><a href="media/{file}" data-viewer aria-label="Enlarge {title.lower()}"><img src="media/{file}" width="{w}" height="{h}" loading="lazy" alt="{alt}"><span class="enlarge">{icon('expand')}</span></a><figcaption>{credit}</figcaption></figure>'''
 
 
@@ -240,11 +238,7 @@ def question(s, q, index):
     else:
         content = ''.join(f'<p>{escape(p)}</p>' for p in paragraphs)
     linked = q['sources'] or [research['sources'][i] for i in question_source_indices.get((number, index), [])]
-    photo = ''
-    if (number, index) == (6, 4):
-        wildlife = ('snowy-owl.webp', 'arctic-fox.webp')
-        photo = '<div class="photo-pair">' + ''.join(field_photo(file, 'field-image') for file in wildlife) + '</div>'
-    return f'<section class="question" id="chapter-{number}-q{index}"><h3>{escape(q["question"])}</h3>{content}{refs(linked)}{photo}</section>'
+    return f'<section class="question" id="chapter-{number}-q{index}"><h3>{escape(q["question"])}</h3>{content}{refs(linked)}</section>'
 
 
 def chapter(s):
@@ -253,11 +247,12 @@ def chapter(s):
     frames = [(1, chapter_photos[n-1]), *chapter_sequences.get(n, [])]
     rail = ''.join(field_photo(file, 'story-photo', first_question) for first_question, file in frames)
     source_urls = [research['sources'][idx] for idx in section_source_indices.get(n, [])]
-    chapter_sources = f'<aside class="chapter-sources"><h3>Chapter sources</h3>{refs(source_urls)}</aside>' if source_urls else ''
+    chapter_sources = f'<aside class="chapter-sources"><h3>Sources:</h3>{refs(source_urls)}</aside>' if source_urls else ''
     questions = ''.join(question(s, q, i) for i, q in enumerate(s['entries'], 1))
-    return f'''<section class="story-section" id="chapter-{n}" tabindex="-1" aria-labelledby="chapter-{n}-title">
+    reading_side = ' read-right' if n in (2, 4, 5) else ''
+    return f'''<section class="story-section{reading_side}" id="chapter-{n}" tabindex="-1" aria-labelledby="chapter-{n}-title">
       <div class="wrapper"><header class="story-heading">
-        <p class="kicker"><i></i>Section {n:02}</p><h2 id="chapter-{n}-title">{title}</h2></header>
+        <p class="kicker"><i></i>Section {n}:</p><h2 id="chapter-{n}-title">{title}</h2></header>
         <div class="story-grid"><div class="photo-rail" data-photo-rail>{rail}</div>
           <div class="research-copy">{questions}{chapter_sources}</div></div></div></section>'''
 
@@ -275,8 +270,7 @@ def entry_html(url):
     else:
         formatted += '<cite>' + escape(title) + '</cite>'
     formatted += (', ' + escape(c['details'])) if c.get('details') else ''
-    link = c.get('url') or url
-    formatted += ', ' + source_link(link, link) + '.'
+    formatted += ', ' + source_link(url, url) + '.'
     return formatted
 
 

@@ -2,13 +2,12 @@
   const root = document.querySelector('[data-carousel]');
   if (!root) return;
   const stage = root.querySelector('[data-carousel-stage]');
+  const room = root.querySelector('.orbit-room');
   const cards = [...root.querySelectorAll('.orbit-card')];
   const selectors = [...root.querySelectorAll('[data-go]')];
   const photos = cards.map(card => ({
     link: card.querySelector('.orbit-open'),
-    coating: card.querySelector('.orbit-coating'),
-    caption: card.querySelector('figcaption'),
-    img: card.querySelector('img')
+    caption: card.querySelector('figcaption')
   }));
   const count = cards.length;
   const caption = root.querySelector('[data-carousel-caption]');
@@ -26,41 +25,36 @@
   let pointer;
   let wheel;
   let wheelTimer;
-  let opening = 1;
-  let openingFrame = 0;
-  let entranceObserver;
   let suppressClick = false;
-  let entranceClickFace;
   let captionMotion;
 
   function draw() {
+    const still = reduced.matches;
+    const phase = position - Math.floor(position);
+    const fold = still ? 0 : Math.sin(Math.PI * phase) ** 2;
+    const lean = -7 * fold;
+    // The seven windows share a single slanted edge. Inside each window the
+    // photograph travels more slowly than its frame, like successive film gates.
+    room.style.transform = fold ? 'skewX(' + lean.toFixed(3) + 'deg)' : '';
+    select(wrap(Math.round(position)));
     for (const [index, card] of cards.entries()) {
+      const slot = card.parentElement;
       const distance = shortest(index - position);
-      const absolute = Math.abs(distance);
-      card.parentElement.style.zIndex = String(Math.round((count - absolute) * 100));
-      if (reduced.matches) {
-        card.style.transform = 'translate(-50%, -50%)';
-        card.style.opacity = index === selected ? '1' : '0';
-        card.style.pointerEvents = index === selected ? 'auto' : 'none';
-        photos[index].coating.style.opacity = '0.18';
+      const depth = Math.min(1, Math.abs(distance));
+      const inFrame = still ? index === selected : Math.abs(distance) < 1.07;
+      slot.style.visibility = inFrame ? 'visible' : 'hidden';
+      if (!inFrame) continue;
+      const x = still ? 0 : distance;
+      slot.style.transform = 'translate3d(' + (100 * x).toFixed(3) + '%,0,0)';
+      slot.style.pointerEvents = 'auto';
+      slot.style.setProperty('--fold', fold.toFixed(3));
+      if (still || (!fold && !x)) {
+        card.style.transform = '';
         continue;
       }
-      // Five faces share a perspective camera. The outer two fall farther
-      // from its centre, leaving a visible edge behind each adjacent card.
-      const near = Math.min(1, absolute);
-      const mid = Math.min(1, Math.max(0, absolute - 1));
-      const far = Math.max(0, absolute - 2);
-      const direction = Math.sign(distance);
-      const x = direction * width * (.71 * near + .45 * mid + .27 * far) * (.80 + .20 * opening);
-      const z = -width * (.39 * near * near + .54 * mid + .40 * far + .09 * (1 - opening));
-      const yaw = direction * ((41 + (1 - opening) * 22) * near + 9 * mid + 4 * far);
-      const y = width * (.027 * near + .011 * mid);
-      const alpha = Math.max(0, 1 - Math.max(0, absolute - 2.03) * 1.78);
-      card.style.transform = 'translate(-50%, -50%) translate3d(' + x.toFixed(2) + 'px,' +
-        y.toFixed(2) + 'px,' + z.toFixed(2) + 'px) rotateY(' + yaw.toFixed(3) + 'deg)';
-      card.style.opacity = alpha.toFixed(3);
-      card.style.pointerEvents = alpha > .3 ? 'auto' : 'none';
-      photos[index].coating.style.opacity = (.17 + .59 * near + .15 * mid).toFixed(3);
+      card.style.transform = 'translate3d(' + (-57 * x).toFixed(3) + '%,0,0) ' +
+        'skewX(' + (-lean).toFixed(3) + 'deg) perspective(1700px) ' +
+        'rotateY(' + (-5 * x).toFixed(3) + 'deg) scale(' + (1 + .18 * depth).toFixed(4) + ')';
     }
   }
 
@@ -121,11 +115,9 @@
     if (!frame) frame = requestAnimationFrame(paint);
   }
   function go(value) {
-    finishEntrance();
     clearTimeout(wheelTimer);
     wheel = null;
     destination = Math.round(value);
-    select(wrap(destination));
     root.dataset.settled = 'false';
     root.classList.add('is-moving');
     if (reduced.matches) {
@@ -138,29 +130,6 @@
   }
   function direct(index) {
     go(destination + shortest(index - wrap(destination)));
-  }
-
-  function finishEntrance() {
-    entranceObserver?.disconnect();
-    if (openingFrame) cancelAnimationFrame(openingFrame);
-    openingFrame = 0;
-    if (opening === 1) return;
-    opening = 1;
-    root.dataset.settled = 'true';
-    draw();
-  }
-  function unfold() {
-    entranceObserver.disconnect();
-    root.dataset.settled = 'false';
-    const start = performance.now();
-    function next(time) {
-      const progress = Math.min(1, (time - start) / 730);
-      opening = 1 - (1 - progress) ** 3;
-      draw();
-      if (progress === 1) root.dataset.settled = 'true';
-      openingFrame = progress < 1 ? requestAnimationFrame(next) : 0;
-    }
-    openingFrame = requestAnimationFrame(next);
   }
 
   root.addEventListener('click', event => {
@@ -182,25 +151,16 @@
   });
   stage.addEventListener('click', event => {
     if (event.detail === 0) suppressClick = false;
-    const hit = event.target.closest('.orbit-card');
-    const face = (event.detail > 0 && entranceClickFace) || hit;
-    entranceClickFace = null;
-    if (!suppressClick && (!face || (face.dataset.active === 'true' && face === hit))) return;
+    const face = event.target.closest('.orbit-card');
+    if (!suppressClick && (!face || face.dataset.active === 'true')) return;
     event.preventDefault();
     event.stopPropagation();
-    if (!suppressClick && face) {
-      if (face.dataset.active === 'true') photos[selected].link.click();
-      else direct(Number(face.dataset.index));
-    }
+    if (!suppressClick && face) direct(Number(face.dataset.index));
     suppressClick = false;
   }, true);
   stage.addEventListener('dragstart', event => event.preventDefault());
   stage.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || pointer) return;
-    // Finishing the entrance can move a wing away from the pointer. Retain
-    // the face the user actually pressed for the following click.
-    entranceClickFace = opening < 1 ? event.target.closest('.orbit-card') : null;
-    finishEntrance();
     if (wheel) go(position);
     suppressClick = false;
     pointer = {id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, dragging: false};
@@ -213,10 +173,9 @@
       if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) { pointer = null; return; }
       if (Math.abs(dx) < 6) return;
       pointer.dragging = true;
-      entranceClickFace = null;
       pointer.origin = position;
       pointer.lastX = pointer.x;
-      pointer.dragWidth = Math.max(width * .70, 180);
+      pointer.dragWidth = Math.max(180, Math.min(730, width * .47));
       pointer.speed = 0;
       root.dataset.settled = 'false';
       root.classList.add('is-dragging', 'is-moving');
@@ -230,7 +189,6 @@
     pointer.time = event.timeStamp;
     pointer.lastX = event.clientX;
     position = pointer.origin - dx / pointer.dragWidth;
-    if (reduced.matches) select(wrap(Math.round(position)));
     schedule();
   });
   function release(event) {
@@ -259,15 +217,13 @@
     const horizontal = event.shiftKey ? event.deltaX || event.deltaY : event.deltaX;
     if (!horizontal || (!event.shiftKey && Math.abs(horizontal) <= Math.abs(event.deltaY) * 1.45)) return;
     event.preventDefault();
-    finishEntrance();
     if (!wheel) {
       wheel = {origin: position};
       root.dataset.settled = 'false';
       root.classList.add('is-moving');
     }
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? width * .7 : 1;
-    position += Math.max(-1, Math.min(1, horizontal * unit / Math.max(210, width * .66)));
-    if (reduced.matches) select(wrap(Math.round(position)));
+    position += Math.max(-1, Math.min(1, horizontal * unit / Math.max(210, Math.min(760, width * .46))));
     schedule();
     clearTimeout(wheelTimer);
     wheelTimer = setTimeout(() => {
@@ -289,16 +245,35 @@
   }
   select(0);
   root.dataset.settled = 'true';
-  if (!reduced.matches && location.hash !== '#field-gallery' && 'IntersectionObserver' in window) {
-    opening = 0;
-    entranceObserver = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) unfold();
-    }, {threshold: .12});
-    entranceObserver.observe(stage);
-    root.addEventListener('focusin', finishEntrance, {once: true});
-  }
   measure();
   if ('ResizeObserver' in window) new ResizeObserver(measure).observe(stage);
   else window.addEventListener('resize', measure);
   reduced.addEventListener('change', () => go(destination));
+
+  // Browsers without view timelines use the same vertical travel as the CSS
+  // animation. No wheel input is intercepted to produce this layer movement.
+  if (!CSS.supports('animation-timeline: view()') || !CSS.supports('animation-range: cover 0% cover 100%')) {
+    let scrolling = 0;
+    let visible = true;
+    function parallax() {
+      scrolling = 0;
+      if (reduced.matches) {
+        stage.style.removeProperty('--orbit-elevation');
+        return;
+      }
+      const bounds = root.getBoundingClientRect();
+      const progress = Math.max(0, Math.min(1, (innerHeight - bounds.top) / (innerHeight + bounds.height)));
+      stage.style.setProperty('--orbit-elevation', ((progress - .5) * 7).toFixed(3) + '%');
+    }
+    function requestParallax() {
+      if (visible && !scrolling) scrolling = requestAnimationFrame(parallax);
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; requestParallax(); }).observe(root);
+    }
+    window.addEventListener('scroll', requestParallax, {passive: true});
+    window.addEventListener('resize', requestParallax);
+    reduced.addEventListener('change', requestParallax);
+    requestParallax();
+  }
 })();

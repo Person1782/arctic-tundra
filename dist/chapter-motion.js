@@ -1,114 +1,142 @@
 (() => {
-  const enabled = matchMedia('screen and (min-width: 901px) and (min-height: 521px) and (prefers-reduced-motion: no-preference)');
-  const decks = [...document.querySelectorAll('[data-photo-rail]')].map(rail => ({
-    rail,
-    figures: [...rail.querySelectorAll('.story-photo')],
-    animations: new Set(),
-    visible: false
-  })).filter(deck => deck.figures.length > 1);
-  let viewportObserver;
+  const desktop = matchMedia('screen and (min-width: 901px) and (min-height: 521px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const spreads = [...document.querySelectorAll('.story-section')].map(section => {
+    const rail = section.querySelector('[data-photo-rail]');
+    const frames = [...rail.querySelectorAll('[data-photo-at]')].map(figure => ({
+      figure,
+      image: figure.querySelector('img'),
+      question: document.getElementById(section.id + '-q' + figure.dataset.photoAt),
+      start: 0,
+      exposure: null,
+      camera: null
+    }));
+    return {section, rail, frames, side: section.classList.contains('read-right') ? 1 : -1, current: -1};
+  });
+  let pending = 0;
+  let needsMeasure = true;
+  let viewport = 1;
+  let dissolve = 1;
 
-  function stop(deck) {
-    for (const animation of deck.animations) animation.cancel();
-    deck.animations.clear();
-  }
-
-  function play(deck, target, keyframes, duration) {
-    const animation = target.animate(keyframes, {duration, easing: 'linear'});
-    deck.animations.add(animation);
-    animation.onfinish = animation.oncancel = () => deck.animations.delete(animation);
-  }
-
-  // Return only an edge of the next card to view at rest. Depth is bounded by
-  // the column gutter, even when three photographs occupy the same rail.
-  function restPose(rank, side) {
-    return 'translate3d(' + side * rank * 12 + 'px,' + rank * -6 + 'px,' +
-      rank * -16 + 'px) rotateY(' + side * rank * 3.5 + 'deg) rotateZ(' +
-      side * rank * 2 + 'deg) scale(1)';
-  }
-
-  const launch = 'cubic-bezier(.36,.03,.34,.97)';
-  const settle = 'cubic-bezier(.17,.77,.24,1)';
-
-  function positionDeck(deck, previous, current) {
-    const cards = deck.figures.map(figure => figure.querySelector('.photo-trigger'));
-    const animate = deck.visible && previous !== -1 && previous !== current && !!cards[0].animate;
-    // Read the live pose before cancelling, so a second trackpad movement can
-    // redirect a partially turned card from exactly where it was drawn.
-    const starts = animate ? cards.map(card => {
-      const computed = getComputedStyle(card);
-      return {transform: computed.transform, opacity: computed.opacity};
-    }) : [];
-    const interrupted = deck.animations.size > 0;
-    stop(deck);
-    const side = getComputedStyle(deck.rail).order === '1' ? 1 : -1;
-    const turn = (current > previous ? 1 : -1) * side;
-    const duration = interrupted ? 580 : 790;
-    const count = cards.length;
-
-    cards.forEach((card, index) => {
-      const rank = (index - current + count) % count;
-      const order = count - rank;
-      const figure = deck.figures[index];
-      const rest = restPose(rank, side);
-      figure.style.setProperty('--plate-order', order);
-      figure.style.setProperty('--plate-rest', rest);
-      if (!animate) return;
-      const end = {transform: rest, opacity: 1};
-      const start = {...starts[index], easing: launch};
-      if (index === previous) {
-        // The departing print tilts edge-on, first above the incoming print,
-        // then beneath it as its trailing edge slips into the pile.
-        const arc = 'translate3d(' + turn * 9 + '%,-2%,48px) rotateY(' +
-          turn * 32 + 'deg) rotateZ(' + turn * 3 + 'deg) scale(.96)';
-        const lift = 'translate3d(' + turn * 14 + '%,-3%,56px) rotateY(' +
-          turn * 63 + 'deg) rotateZ(' + turn * 5 + 'deg) scale(.94)';
-        play(deck, card, [start, {offset: .31, transform: arc, opacity: .97, easing: 'ease-in'},
-          {offset: .45, transform: lift, opacity: .12, easing: settle}, end], duration);
-        play(deck, figure, [
-          {zIndex: count + 1, offset: 0},
-          {zIndex: count + 1, offset: .43},
-          {zIndex: order, offset: .431}, {zIndex: order}
-        ], duration);
-      } else if (index === current) {
-        const draw = 'translate3d(' + turn * -6 + '%,1%,36px) rotateY(' +
-          turn * -22 + 'deg) rotateZ(' + turn * -2 + 'deg) scale(.98)';
-        play(deck, card, [start, {offset: .42, transform: draw, opacity: 1, easing: settle}, end], duration);
-      } else {
-        play(deck, card, [{...starts[index], easing: settle}, end], duration);
+  function measure(y) {
+    viewport = innerHeight;
+    dissolve = Math.max(90, Math.min(viewport * .21, 215));
+    for (const spread of spreads) {
+      const bounds = spread.section.getBoundingClientRect();
+      spread.start = bounds.top + y;
+      spread.end = bounds.bottom + y;
+      for (const frame of spread.frames) {
+        frame.start = frame.question.getBoundingClientRect().top + y - viewport * .5;
       }
-    });
+    }
+    needsMeasure = false;
   }
 
-  for (const deck of decks) {
-    deck.rail.addEventListener('atlas:railchange', event => {
-      if (enabled.matches) positionDeck(deck, event.detail.previous, event.detail.current);
+  function select(spread, current) {
+    if (current === spread.current) return;
+    const focused = spread.rail.contains(document.activeElement);
+    spread.frames.forEach(({figure}, index) => {
+      const active = index === current;
+      figure.classList.toggle('is-current', active);
+      figure.inert = !active;
+      if (active) figure.removeAttribute('aria-hidden');
+      else figure.setAttribute('aria-hidden', 'true');
     });
+    spread.current = current;
+    if (focused) spread.frames[current].figure.querySelector('a').focus({preventScroll: true});
+  }
+
+  const unit = value => Math.max(0, Math.min(1, value));
+
+  function expose(frame, value, side) {
+    if (value === frame.exposure) return;
+    frame.figure.style.setProperty('--exposure', value);
+    frame.figure.style.visibility = value === 0 ? 'hidden' : 'visible';
+    const dissolving = value > 0 && value < 1;
+    frame.figure.classList.toggle('is-dissolving', dissolving);
+    if (dissolving) frame.figure.style.setProperty('--sweep', ((side < 0 ? value : 1 - value) * 100).toFixed(2) + '%');
+    frame.exposure = value;
+  }
+
+  function project(spread, y) {
+    const {frames} = spread;
+    let current = 0;
+    let covered = false;
+    // Later exposures are stacked over earlier ones. Leave the photograph below
+    // opaque until the incoming one covers it, avoiding a dark flash halfway.
+    for (let i = frames.length - 1; i >= 0; i--) {
+      const frame = frames[i];
+      const phase = i ? unit((y - frame.start + dissolve) / (2 * dissolve)) : 1;
+      const amount = reduced.matches ? Number(phase >= .5) : phase * phase * (3 - 2 * phase);
+      const opacity = covered ? 0 : Number(amount.toFixed(4));
+      expose(frame, opacity, spread.side);
+      if (phase >= .5) current = Math.max(i, current);
+      if (opacity === 1) covered = true;
+      if (!opacity || reduced.matches) continue;
+
+      const start = i ? frame.start - dissolve : spread.start - viewport;
+      const end = frames[i + 1] ? frames[i + 1].start + dissolve : spread.end;
+      const distance = unit((y - start) / Math.max(1, end - start));
+      const x = spread.side * (distance - .5) * 5;
+      const camera = 'translate3d(' + x.toFixed(3) + '%,calc(' + ((distance - .5) * 10).toFixed(3) +
+        '% * var(--vertical-travel, 1)),0) scale(' + (1.18 - .06 * distance).toFixed(4) + ')';
+      if (camera !== frame.camera) {
+        frame.image.style.setProperty('--camera', camera);
+        frame.camera = camera;
+      }
+    }
+    select(spread, current);
+  }
+
+  function render() {
+    pending = 0;
+    if (!desktop.matches) return;
+    const y = scrollY;
+    const measured = needsMeasure;
+    if (measured) measure(y);
+    for (const spread of spreads) {
+      if (measured || (y + viewport >= spread.start - 240 && y <= spread.end + 240)) {
+        project(spread, y);
+      }
+    }
+  }
+
+  function schedule() {
+    if (desktop.matches && !pending) pending = requestAnimationFrame(render);
+  }
+  function resize() {
+    needsMeasure = true;
+    schedule();
   }
 
   function configure() {
-    viewportObserver?.disconnect();
-    for (const deck of decks) {
-      stop(deck);
-      deck.visible = false;
-      deck.rail.classList.toggle('has-depth', enabled.matches);
-      if (enabled.matches) {
-        const selected = deck.figures.findIndex(figure => figure.classList.contains('is-current'));
-        positionDeck(deck, -1, Math.max(0, selected));
+    cancelAnimationFrame(pending);
+    pending = 0;
+    for (const spread of spreads) {
+      spread.section.classList.toggle('is-immersive', desktop.matches);
+      spread.current = -1;
+      for (const frame of spread.frames) {
+        frame.figure.classList.remove('is-current', 'is-dissolving');
+        frame.figure.inert = false;
+        frame.figure.removeAttribute('aria-hidden');
+        frame.figure.style.removeProperty('--exposure');
+        frame.figure.style.removeProperty('--sweep');
+        frame.figure.style.removeProperty('visibility');
+        frame.image.style.removeProperty('--camera');
+        frame.exposure = null;
+        frame.camera = null;
       }
     }
-    if (!enabled.matches) return;
-    if ('IntersectionObserver' in window) {
-      const deckByRail = new Map(decks.map(deck => [deck.rail, deck]));
-      viewportObserver = new IntersectionObserver(entries => {
-        for (const entry of entries) deckByRail.get(entry.target).visible = entry.isIntersecting;
-      }, {rootMargin: '100px 0px'});
-      for (const deck of decks) viewportObserver.observe(deck.rail);
-    } else {
-      for (const deck of decks) deck.visible = true;
-    }
+    needsMeasure = true;
+    render();
   }
 
-  enabled.addEventListener('change', configure);
+  window.addEventListener('scroll', schedule, {passive: true});
+  window.addEventListener('resize', resize);
+  window.addEventListener('pageshow', resize);
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(document.querySelector('main'));
+  document.fonts?.ready.then(resize);
+  desktop.addEventListener('change', configure);
+  reduced.addEventListener('change', configure);
   configure();
 })();

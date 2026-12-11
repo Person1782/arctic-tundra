@@ -86,11 +86,14 @@
     const link = event.target.closest('a[data-viewer]');
     if (!link || dialog.open) return;
     const thumbnail = link.querySelector('img');
-    if (!thumbnail?.naturalWidth) return;
+    if (!thumbnail) return;
     event.preventDefault();
     opener = link;
-    photo.width = thumbnail.naturalWidth;
-    photo.height = thumbnail.naturalHeight;
+    const initialWidth = thumbnail.naturalWidth || Number(thumbnail.getAttribute('width')) || 1;
+    const initialHeight = thumbnail.naturalHeight || Number(thumbnail.getAttribute('height')) || 1;
+    photo.width = initialWidth;
+    photo.height = initialHeight;
+    photo.style.setProperty('--photo-aspect', initialWidth / initialHeight);
     photo.alt = thumbnail.alt;
     photo.src = link.href;
     const source = link.closest('figure').querySelector('figcaption');
@@ -99,8 +102,16 @@
     root.style.setProperty('--viewer-gutter', (innerWidth - root.clientWidth) + 'px');
     root.classList.add('viewer-open');
     dialog.showModal();
-    if (photo.complete) transition(false);
-    else photo.decode().then(() => { if (opener === link && !closing) transition(false); }).catch(() => {});
+    function showOriginal() {
+      if (opener !== link || closing || !photo.naturalWidth) return;
+      // An art-directed preview can have a different crop from the original.
+      photo.width = photo.naturalWidth;
+      photo.height = photo.naturalHeight;
+      photo.style.setProperty('--photo-aspect', photo.naturalWidth / photo.naturalHeight);
+      transition(false);
+    }
+    if (photo.complete) showOriginal();
+    else photo.decode().then(showOriginal).catch(() => {});
   });
   dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
   closeButton.addEventListener('click', close);

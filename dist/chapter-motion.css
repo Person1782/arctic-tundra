@@ -1,53 +1,238 @@
-/* Only the photographic plates move. The research, links and captions retain
-   their own plane so they remain easy to follow during a change of image. */
-@media screen and (min-width: 901px) and (min-height: 521px) and (prefers-reduced-motion: no-preference) {
-  .photo-rail.has-depth.is-sequenced {
-    padding-inline: 11px;
+/* Each spread has one edge-to-edge photographic canvas. Its caption and the
+   research above it stay at reading size while the image travels beneath. */
+@media screen and (min-width: 901px) and (min-height: 521px) {
+  .story-section {
+    --reading-width: clamp(440px, 45vw, 765px);
+    --page-inset: clamp(32px, 5vw, 108px);
+    --plate-edge: clamp(19px, 3vw, 60px);
+    --shade-direction: 90deg;
+    --image-origin: 42% 49%;
+    padding: 0;
+    border: 0;
   }
-  .photo-rail.has-depth.is-sequenced > .story-photo {
-    z-index: var(--plate-order, 1);
-    opacity: 1;
-    transform: none;
-    perspective: 1050px;
-    perspective-origin: 50% 41%;
-    transition: none;
+  .story-section.read-right {
+    --shade-direction: 270deg;
+    --image-origin: 62% 49%;
   }
-  .photo-rail.has-depth.is-sequenced .photo-trigger {
-    background: #d4e0dc;
-    border: 1px solid #f8ffffe3;
-    transform: var(--plate-rest, none);
-    transform-origin: 50% 44%;
-    backface-visibility: hidden;
-    box-shadow: 0 2px 4px #0e2a3621, 0 11px 22px -13px #102f3a85;
-  }
-  .photo-rail.has-depth.is-sequenced .photo-trigger::after {
-    position: absolute;
-    content: "";
-    inset: 0;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 1px #f0ffff52;
-    background: linear-gradient(118deg, #d8fff933, #253e4b18 32%, #102e4145);
-    opacity: 1;
-    transition: opacity .36s ease;
-    pointer-events: none;
-  }
-  .photo-rail.has-depth.is-sequenced .is-current .photo-trigger::after { opacity: .1; }
-  .photo-rail.has-depth.is-sequenced .story-photo:not(.is-current) :is(.photo-zoom, figcaption) {
-    opacity: 0;
-    pointer-events: none;
-  }
-  .photo-rail.has-depth.is-sequenced figcaption {
-    position: relative;
-    margin-top: 15px;
-    transition: opacity .18s ease;
-  }
-  .photo-rail.has-depth.is-sequenced .is-current figcaption {
-    opacity: 1;
-    transition: opacity .29s .12s ease-out;
-  }
+  .story-section > .wrapper { width: 100%; max-width: none; padding: 0; }
+  .story-section .story-grid { display: contents; }
 
-  .story-photo .photo-trigger img {
-    transform: translateY(var(--photo-pan, 0%)) scale(1.16);
+  /* Scripting adds the pinned composition; the plain document still includes
+     every full-width photograph, caption and passage in its source order. */
+  .story-section:not(.is-immersive) .story-heading,
+  .story-section:not(.is-immersive) .research-copy {
+    width: min(calc(100% - 2 * var(--page-inset)), 78ch);
+    margin: auto;
+    padding-block: 42px;
+  }
+  .story-section:not(.is-immersive) .photo-rail { position: static; gap: 24px; }
+  .story-section:not(.is-immersive) .story-photo img {
+    height: min(70svh, 800px); border-radius: 0;
+  }
+  .story-section:not(.is-immersive) .story-photo figcaption { margin-inline: var(--page-inset); }
+
+  .is-immersive > .wrapper {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template: auto auto / minmax(0, 1fr);
+    background: #15383e;
+  }
+  .is-immersive .photo-rail {
+    position: sticky;
+    top: 0;
+    z-index: 0;
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: start;
+    display: block;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%;
+    height: 100svh;
+    background: #15383e;
+  }
+  .is-immersive .story-photo {
+    position: absolute; inset: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+  .is-immersive .story-photo .photo-trigger {
+    position: absolute; inset: 0;
+    border: 0; border-radius: 0;
+    background: transparent;
+    isolation: auto;
+    overflow: visible;
+  }
+  .is-immersive .story-photo .photo-trigger img,
+  .is-immersive .story-photo .photo-trigger:hover img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: var(--exposure, 1);
+    border-radius: 0;
+    transform: var(--camera, none);
+    transform-origin: var(--image-origin);
     transition: none;
   }
+  #chapter-6 .story-photo[data-photo-at="1"] img { --vertical-travel: .1; object-position: center top; transform-origin: 26% 5%; }
+  @supports (mask-image: linear-gradient(90deg, black, transparent)) {
+    .is-immersive .story-photo.is-dissolving .photo-trigger img {
+      opacity: 1;
+      mask-image: linear-gradient(var(--shade-direction), transparent 43%, #000 57%);
+      mask-size: 260% 100%;
+      mask-position: var(--sweep) 50%;
+      mask-repeat: no-repeat;
+    }
+  }
+  .is-immersive .photo-rail::after {
+    position: absolute; inset: 0; z-index: 1;
+    pointer-events: none;
+    content: "";
+    background: linear-gradient(0deg, #06151ba6, transparent 20%),
+                linear-gradient(var(--shade-direction), #04151a91, #04151a50 43%, transparent 72%);
+  }
+  .is-immersive .story-photo.is-current { pointer-events: auto; }
+  .is-immersive .story-photo:not(.is-current) :is(.photo-zoom, figcaption) { visibility: hidden; }
+  .is-immersive .story-photo figcaption {
+    position: absolute;
+    z-index: 2;
+    right: calc(var(--plate-edge) + 54px);
+    bottom: var(--plate-edge);
+    max-width: min(35vw, 46ch);
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 13px;
+    border: 1px solid #e0f3ef69;
+    background: #09252be8;
+    color: #fff;
+    font-size: clamp(.97rem, 1.04vw, 1.18rem);
+    line-height: 1.32;
+    box-shadow: inset 0 1px 0 #ffffff25;
+  }
+  .is-immersive .story-photo figcaption span { display: block; }
+  .is-immersive .story-photo figcaption a {
+    color: #c9ebe4;
+    font-size: .92em;
+    text-underline-offset: 2px;
+  }
+  .is-immersive .story-photo .photo-zoom {
+    z-index: 2;
+    width: 44px; height: 44px;
+    bottom: var(--plate-edge); right: var(--plate-edge);
+  }
+  .is-immersive .story-photo .photo-trigger:focus-visible {
+    outline: 3px solid #dcfff2; outline-offset: -5px;
+  }
+  .is-immersive .story-heading,
+  .is-immersive .research-copy {
+    position: relative;
+    grid-column: 1; z-index: 1;
+    justify-self: start;
+    margin: 0 var(--page-inset);
+  }
+  .is-immersive .story-heading {
+    align-self: end;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    position: relative;
+    isolation: isolate;
+    width: min(58vw, 1050px);
+    min-height: 78svh;
+    padding-block: clamp(110px, 19vh, 210px) clamp(35px, 6svh, 86px);
+    color: #fff;
+    pointer-events: none;
+  }
+  .is-immersive .story-heading::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -12% -15% -28% calc(-1 * var(--page-inset));
+    mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 72%, transparent);
+    background: radial-gradient(ellipse at 28% 75%, #061b22c9 0%, #061a20a3 38%, #061b2200 75%);
+    pointer-events: none;
+  }
+  .is-immersive .story-heading .kicker {
+    color: #d2f6ea;
+    text-shadow: 0 1px 5px #071a18;
+  }
+  .is-immersive .story-heading h2 {
+    max-width: 16ch;
+    font: 400 clamp(4rem, 6.4vw, 8.3rem)/.92 var(--serif);
+    letter-spacing: -.038em;
+    margin-top: 17px;
+    text-shadow: 0 2px 12px #03131869;
+  }
+  .is-immersive .research-copy {
+    display: grid;
+    grid-row: 2;
+    align-self: start;
+    width: var(--reading-width);
+    max-width: none;
+    gap: clamp(28px, 6svh, 84px);
+    padding-bottom: clamp(80px, 18svh, 225px);
+    pointer-events: none;
+  }
+  .is-immersive.read-right :is(.story-heading, .research-copy) { justify-self: end; }
+  .is-immersive.read-right .story-heading { width: var(--reading-width); }
+  .is-immersive.read-right .story-heading::before {
+    inset-inline: -25% calc(-1 * var(--page-inset));
+    background: radial-gradient(ellipse at 72% 72%, #061b22cf 0%, #061a20a3 38%, #061b2200 76%);
+  }
+  .is-immersive.read-right .story-photo figcaption {
+    left: calc(var(--plate-edge) + 54px); right: auto;
+  }
+  .is-immersive.read-right .story-photo .photo-zoom {
+    left: var(--plate-edge); right: auto;
+  }
+  /* The owl flies on the left side of its photograph. Give it the open
+     half of the canvas as the research turns from caribou to the food web. */
+  #chapter-6.is-immersive .research-copy {
+    width: calc(100% - 2 * var(--page-inset));
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #chapter-6.is-immersive .research-copy > * {
+    width: var(--reading-width);
+  }
+  #chapter-6.is-immersive .research-copy > :nth-child(n+4) {
+    justify-self: end;
+    width: clamp(430px, 42vw, 755px);
+  }
+  #chapter-6 .story-photo:is([data-photo-at="4"], [data-photo-at="5"]) {
+    --image-origin: 85% 50%;
+  }
+  #chapter-6.is-immersive .story-photo:is([data-photo-at="4"], [data-photo-at="5"]) figcaption {
+    left: calc(var(--plate-edge) + 54px); right: auto;
+  }
+  #chapter-6.is-immersive .story-photo:is([data-photo-at="4"], [data-photo-at="5"]) .photo-zoom {
+    left: var(--plate-edge); right: auto;
+  }
+  .is-immersive .question, .is-immersive .chapter-sources {
+    position: relative;
+    pointer-events: auto;
+    padding: clamp(26px, 2.7vw, 52px);
+    border: 1px solid #ecfffae0;
+    border-radius: clamp(17px, 1.55vw, 28px);
+    background: linear-gradient(128deg, #fcfffbfa, #edf5f0f4 65%, #e6f0ecf5);
+    box-shadow: inset 0 1.5px 0 #fff, inset 0 -1px 1px #a3c8c199, 0 10px 38px -14px #03192170;
+  }
+  .is-immersive .question h3 {
+    color: #112d30;
+    font-size: clamp(2.15rem, 2.78vw, 3.35rem);
+    line-height: 1.04;
+    margin-bottom: 15px;
+  }
+  .is-immersive .question :is(p, ul) {
+    font-size: clamp(1.12rem, 1.33vw, 1.4rem);
+    line-height: 1.57;
+  }
+  .is-immersive .question .scenario {
+    font-size: clamp(1.03rem, 1.1vw, 1.23rem);
+    line-height: 1.5;
+  }
+  .is-immersive .references-inline {
+    margin-top: 16px;
+    font-size: clamp(.99rem, 1.08vw, 1.15rem);
+  }
+  .is-immersive .chapter-sources .references-inline { margin-top: 0; }
 }

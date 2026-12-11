@@ -19,12 +19,9 @@
     const mix = 1 - Math.exp(-dt / 85);
     x += (targetX - x) * mix;
     y += (targetY - y) * mix;
-    const distance = Math.min(1, Math.max(0, scrollY / heroHeight));
     invitation.style.setProperty('--look-x', (x * 12).toFixed(2) + 'deg');
     invitation.style.setProperty('--look-y', (-y * 8).toFixed(2) + 'deg');
     invitation.style.setProperty('--reflection', (50 + x * 36).toFixed(1) + '%');
-    invitation.style.setProperty('--lift', (-distance * 65).toFixed(1) + 'px');
-    invitation.style.setProperty('--scroll-pitch', (distance * 15).toFixed(2) + 'deg');
     if (Math.abs(x - targetX) + Math.abs(y - targetY) > .002) schedule();
     else previousTime = 0;
   }
@@ -39,7 +36,6 @@
     schedule();
   }, {passive: true});
   hero.addEventListener('pointerleave', () => { targetX = 0; targetY = 0; schedule(); });
-  window.addEventListener('scroll', schedule, {passive: true});
   window.addEventListener('resize', () => { heroHeight = hero.offsetHeight; schedule(); });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }).observe(hero);
