@@ -4,7 +4,7 @@ A single scrolling website for the Period 6 climate change project by Rishab Man
 
 [Open the website](https://arctic-tundra-research-atlas.hcl-sandbox-2667.chatgpt.site)
 
-Scroll down from the cover to move through the Arctic landscape and expand the caribou photograph. The chapter photographs fill the desktop viewport while each question scrolls into view. Drag or swipe sideways in the field gallery to browse the photographs. The arrow keys work when the gallery has focus.
+Scroll down from the cover to separate the three photographic prints and bring the caribou into full view. In the research chapters, photos bank in beside the text and settle across the desktop viewport. Scroll back to reverse their paths. Drag sideways in the field gallery, select a thumbnail, or use the arrow keys while the gallery has focus.
 
 ## Open offline
 

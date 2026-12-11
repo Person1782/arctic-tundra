@@ -1,5 +1,6 @@
 /* Each spread has one edge-to-edge photographic canvas. Its caption and the
    research above it stay at reading size while the image travels beneath. */
+.chapter-print { display: contents; }
 @media screen and (min-width: 901px) and (min-height: 521px) {
   .story-section {
     --reading-width: clamp(440px, 45vw, 765px);
@@ -49,7 +50,7 @@
     overflow: hidden;
     width: 100%;
     height: 100svh;
-    background: #15383e;
+    background: linear-gradient(#0c222e47, #0b26314a), var(--entry-ground, none) center / cover, #15383e;
   }
   .is-immersive .story-photo {
     position: absolute; inset: 0;
@@ -67,21 +68,30 @@
   .is-immersive .story-photo .photo-trigger:hover img {
     width: 100%; height: 100%;
     object-fit: cover;
-    opacity: var(--exposure, 1);
     border-radius: 0;
     transform: var(--camera, none);
     transform-origin: var(--image-origin);
     transition: none;
   }
   #chapter-6 .story-photo[data-photo-at="1"] img { --vertical-travel: .1; object-position: center top; transform-origin: 26% 5%; }
-  @supports (mask-image: linear-gradient(90deg, black, transparent)) {
-    .is-immersive .story-photo.is-dissolving .photo-trigger img {
-      opacity: 1;
-      mask-image: linear-gradient(var(--shade-direction), transparent 43%, #000 57%);
-      mask-size: 260% 100%;
-      mask-position: var(--sweep) 50%;
-      mask-repeat: no-repeat;
-    }
+  .is-immersive .chapter-print {
+    position: absolute; inset: 0; display: block; overflow: hidden;
+    pointer-events: auto;
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
+  }
+  .is-immersive .chapter-print.in-flight {
+    border-radius: calc(1.05vw * var(--rim, 1));
+    box-shadow: 0 2.8vh 3.8vw -.65vw #01141ad1, 0 .5vh .65vw #061c1c87;
+    will-change: transform;
+  }
+  .is-immersive .chapter-print.in-flight::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    border-radius: inherit;
+    border: clamp(5px, .72vw, 13px) solid #e9efeb;
+    background: linear-gradient(116deg, #f1ffff29, transparent 24%, transparent 82%, #09253027);
+    box-shadow: inset 0 0 2px #14242193;
+    opacity: var(--rim, 1);
   }
   .is-immersive .photo-rail::after {
     position: absolute; inset: 0; z-index: 1;
@@ -90,7 +100,7 @@
     background: linear-gradient(0deg, #06151ba6, transparent 20%),
                 linear-gradient(var(--shade-direction), #04151a91, #04151a50 43%, transparent 72%);
   }
-  .is-immersive .story-photo.is-current { pointer-events: auto; }
+  .is-immersive .story-photo.is-current :is(.photo-zoom, figcaption) { pointer-events: auto; }
   .is-immersive .story-photo:not(.is-current) :is(.photo-zoom, figcaption) { visibility: hidden; }
   .is-immersive .story-photo figcaption {
     position: absolute;

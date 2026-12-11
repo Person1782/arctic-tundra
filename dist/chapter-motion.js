@@ -1,32 +1,50 @@
 (() => {
   const desktop = matchMedia('screen and (min-width: 901px) and (min-height: 521px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const spreads = [...document.querySelectorAll('.story-section')].map(section => {
+  const spreads = [...document.querySelectorAll('.story-section')].map((section, index) => {
     const rail = section.querySelector('[data-photo-rail]');
-    const frames = [...rail.querySelectorAll('[data-photo-at]')].map(figure => ({
-      figure,
-      image: figure.querySelector('img'),
-      question: document.getElementById(section.id + '-q' + figure.dataset.photoAt),
-      start: 0,
-      exposure: null,
-      camera: null
-    }));
-    return {section, rail, frames, side: section.classList.contains('read-right') ? 1 : -1, current: -1};
+    const frames = [...rail.querySelectorAll('[data-photo-at]')].map(figure => {
+      const image = figure.querySelector('img');
+      const print = document.createElement('span');
+      print.className = 'chapter-print';
+      image.before(print);
+      print.append(image);
+      const question = document.getElementById(section.id + '-q' + figure.dataset.photoAt);
+      return {figure, image, print, question, links: [...figure.querySelectorAll('a')], phase: null, camera: null};
+    });
+    const previous = section.previousElementSibling;
+    const departing = previous?.querySelector('.story-photo:last-child img, .passage-photo img, .map-figure img');
+    const approach = departing?.getAttribute('src') || 'media/tundra.webp';
+    return {section, rail, frames, approach, index, current: -1};
   });
   let pending = 0;
   let needsMeasure = true;
   let viewport = 1;
-  let dissolve = 1;
 
   function measure(y) {
     viewport = innerHeight;
-    dissolve = Math.max(90, Math.min(viewport * .21, 215));
+    const halfFlight = Math.min(viewport * .32, 370);
     for (const spread of spreads) {
       const bounds = spread.section.getBoundingClientRect();
       spread.start = bounds.top + y;
       spread.end = bounds.bottom + y;
-      for (const frame of spread.frames) {
-        frame.start = frame.question.getBoundingClientRect().top + y - viewport * .5;
+      const centers = spread.frames.map(({question}) => question.getBoundingClientRect().top + y - viewport * .50);
+      for (const [i, frame] of spread.frames.entries()) {
+        // The question's actual position gives the open side even when the owl
+        // and fox in chapter six switch the reading column halfway through.
+        const rect = frame.question.getBoundingClientRect();
+        frame.side = rect.left + rect.width * .5 < innerWidth * .5 ? 1 : -1;
+        frame.lift = (i + spread.index) % 2 ? 1 : -1;
+        if (i === 0) {
+          frame.enter = spread.start - viewport * .84;
+          frame.land = spread.start - viewport * .13;
+        } else {
+          // Finish one pass before another begins, including at large text zoom.
+          const previous = i === 1 ? spread.start : centers[i - 1];
+          const next = i + 1 < centers.length ? centers[i + 1] : spread.end;
+          frame.enter = centers[i] - Math.min(halfFlight, (centers[i] - previous) * .48);
+          frame.land = centers[i] + Math.min(halfFlight, (next - centers[i]) * .48);
+        }
       }
     }
     needsMeasure = false;
@@ -35,12 +53,13 @@
   function select(spread, current) {
     if (current === spread.current) return;
     const focused = spread.rail.contains(document.activeElement);
-    spread.frames.forEach(({figure}, index) => {
+    spread.frames.forEach(({figure, links}, index) => {
       const active = index === current;
       figure.classList.toggle('is-current', active);
-      figure.inert = !active;
-      if (active) figure.removeAttribute('aria-hidden');
-      else figure.setAttribute('aria-hidden', 'true');
+      for (const link of links) {
+        if (active) link.removeAttribute('tabindex');
+        else link.tabIndex = -1;
+      }
     });
     spread.current = current;
     if (focused) spread.frames[current].figure.querySelector('a').focus({preventScroll: true});
@@ -48,42 +67,65 @@
 
   const unit = value => Math.max(0, Math.min(1, value));
 
-  function expose(frame, value, side) {
-    if (value === frame.exposure) return;
-    frame.figure.style.setProperty('--exposure', value);
-    frame.figure.style.visibility = value === 0 ? 'hidden' : 'visible';
-    const dissolving = value > 0 && value < 1;
-    frame.figure.classList.toggle('is-dissolving', dissolving);
-    if (dissolving) frame.figure.style.setProperty('--sweep', ((side < 0 ? value : 1 - value) * 100).toFixed(2) + '%');
-    frame.exposure = value;
+  // The print approaches from its exposed side on a shallow arc. Perspective
+  // projects actual depth and rotation; the image itself stays sharp throughout.
+  function fly(frame, phase) {
+    if (phase === frame.phase) return;
+    frame.phase = phase;
+    frame.figure.style.visibility = phase > 0 ? 'visible' : 'hidden';
+    frame.figure.inert = phase === 0;
+    const flying = phase > 0 && phase < 1;
+    frame.print.classList.toggle('in-flight', flying);
+    if (!flying) {
+      frame.print.style.removeProperty('transform');
+      frame.print.style.removeProperty('--rim');
+      return;
+    }
+    const t = phase * phase * (3 - 2 * phase);
+    const away = 1 - t;
+    const arc = Math.sin(t * Math.PI);
+    const x = frame.side * (119 * away * away + 32 * away);
+    const y = frame.lift * (29 * away * away - 13 * arc);
+    const depth = -85 * away;
+    const yaw = frame.side * (-56 * away + 6 * arc);
+    const pitch = frame.lift * (17 * away + 6 * arc);
+    const roll = frame.side * frame.lift * (15 * away - 5 * arc);
+    frame.print.style.transform = 'perspective(90vw) translate3d(' + x.toFixed(3) + '%,' +
+      y.toFixed(3) + '%,' + depth.toFixed(3) + 'vw) rotateY(' + yaw.toFixed(3) +
+      'deg) rotateX(' + pitch.toFixed(3) + 'deg) rotateZ(' + roll.toFixed(3) +
+      'deg) scale(' + (1 - .21 * away).toFixed(4) + ')';
+    frame.print.style.setProperty('--rim', unit((1 - phase) / .22).toFixed(3));
   }
 
   function project(spread, y) {
     const {frames} = spread;
+    const motion = !reduced.matches;
     let current = 0;
     let covered = false;
-    // Later exposures are stacked over earlier ones. Leave the photograph below
-    // opaque until the incoming one covers it, avoiding a dark flash halfway.
+    // A departing exposure stays completely opaque until the next print lands,
+    // including when the reader reverses partway through a bank.
     for (let i = frames.length - 1; i >= 0; i--) {
       const frame = frames[i];
-      const phase = i ? unit((y - frame.start + dissolve) / (2 * dissolve)) : 1;
-      const amount = reduced.matches ? Number(phase >= .5) : phase * phase * (3 - 2 * phase);
-      const opacity = covered ? 0 : Number(amount.toFixed(4));
-      expose(frame, opacity, spread.side);
-      if (phase >= .5) current = Math.max(i, current);
-      if (opacity === 1) covered = true;
-      if (!opacity || reduced.matches) continue;
+      const progress = unit((y - frame.enter) / (frame.land - frame.enter));
+      const phase = motion ? progress : Number(i === 0 || progress >= .5);
+      fly(frame, covered ? 0 : phase);
+      if (phase >= .58) current = Math.max(i, current);
+      covered ||= phase === 1;
+      if (frame.phase === 0 || !motion) continue;
 
-      const start = i ? frame.start - dissolve : spread.start - viewport;
-      const end = frames[i + 1] ? frames[i + 1].start + dissolve : spread.end;
-      const distance = unit((y - start) / Math.max(1, end - start));
-      const x = spread.side * (distance - .5) * 5;
-      const camera = 'translate3d(' + x.toFixed(3) + '%,calc(' + ((distance - .5) * 10).toFixed(3) +
-        '% * var(--vertical-travel, 1)),0) scale(' + (1.18 - .06 * distance).toFixed(4) + ')';
+      const end = i + 1 < frames.length ? frames[i + 1].land : spread.end;
+      const distance = unit((y - frame.enter) / Math.max(1, end - frame.enter));
+      const camera = 'translate3d(' + (-frame.side * (distance - .5) * 5).toFixed(3) +
+        '%,calc(' + ((distance - .5) * 10).toFixed(3) + '% * var(--vertical-travel, 1)),0) scale(' +
+        (1.18 - .06 * distance).toFixed(4) + ')';
       if (camera !== frame.camera) {
         frame.image.style.setProperty('--camera', camera);
         frame.camera = camera;
       }
+    }
+    if (motion && y >= spread.start - viewport * 1.15 && y < frames[0].land &&
+        !spread.rail.style.getPropertyValue('--entry-ground')) {
+      spread.rail.style.setProperty('--entry-ground', 'url("' + spread.approach + '")');
     }
     select(spread, current);
   }
@@ -116,14 +158,15 @@
       spread.section.classList.toggle('is-immersive', desktop.matches);
       spread.current = -1;
       for (const frame of spread.frames) {
-        frame.figure.classList.remove('is-current', 'is-dissolving');
+        frame.figure.classList.remove('is-current');
+        frame.print.classList.remove('in-flight');
+        frame.print.style.removeProperty('transform');
+        frame.print.style.removeProperty('--rim');
         frame.figure.inert = false;
-        frame.figure.removeAttribute('aria-hidden');
-        frame.figure.style.removeProperty('--exposure');
-        frame.figure.style.removeProperty('--sweep');
+        for (const link of frame.links) link.removeAttribute('tabindex');
         frame.figure.style.removeProperty('visibility');
         frame.image.style.removeProperty('--camera');
-        frame.exposure = null;
+        frame.phase = null;
         frame.camera = null;
       }
     }

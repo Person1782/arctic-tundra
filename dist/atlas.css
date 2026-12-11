@@ -323,7 +323,7 @@ section[tabindex="-1"]:focus { outline: none; }
   border: 1px solid #bdcfd0; border-radius: 21px; background: #fff;
 }
 .diagram > a { padding: 14px; }
-.diagram img { width: auto; max-width: 100%; max-height: 425px; margin: auto; }
+.diagram img { max-width: min(100%, calc(425px * var(--diagram-ratio))); margin: auto; }
 .enlarge {
   position: absolute; bottom: 10px; right: 10px; display: grid; place-items: center;
   width: 37px; height: 37px; border: 1px solid #fff; border-radius: 50%;

@@ -121,7 +121,8 @@
     if (event.type === 'pointermove' && !event.movementX && !event.movementY) return;
     const link = event.target.closest('.contents-list a');
     if (!link || !matchMedia('(min-width: 951px)').matches) return;
-    const src = link.querySelector('img').src;
+    const thumb = link.querySelector('img');
+    const src = thumb.src;
     if (requestedPhoto === src) return;
     requestedPhoto = src;
     const image = new Image();
@@ -138,10 +139,19 @@
     }
     const previous = [...scenery.children];
     scenery.append(image);
+    const start = thumb.getBoundingClientRect();
+    const end = scenery.getBoundingClientRect();
+    const x = start.left + start.width / 2 - end.left - end.width / 2;
+    const y = start.top + start.height / 2 - end.top - end.height / 2;
+    const scale = Math.max(start.width / end.width, start.height / end.height);
+    const yaw = x > 0 ? -28 : 28;
+    const pose = (x, y, yaw, scale) =>
+      `translate3d(${x}px,${y}px,0) perspective(1450px) rotateY(${yaw}deg) scale(${scale})`;
     const change = image.animate([
-      {opacity: 0, transform: 'scale(1.045)'},
-      {opacity: 1, transform: 'scale(1)'}
-    ], {duration: 520, easing: 'cubic-bezier(.22,.75,.24,1)'});
+      {transform: pose(x, y, yaw, scale), easing: 'cubic-bezier(.3,.05,.37,.87)'},
+      {offset: .56, transform: pose(x * .4, y * .3, yaw * .5, .64), easing: 'cubic-bezier(.2,.68,.24,1)'},
+      {transform: pose(0, 0, 0, 1)}
+    ], {duration: 740});
     change.finished.then(() => previous.forEach(layer => layer.remove())).catch(() => {});
   }
   contents.addEventListener('pointermove', previewChapter);
@@ -159,7 +169,11 @@
   window.addEventListener('scroll', schedule, {passive: true});
   window.addEventListener('resize', resize);
   window.addEventListener('pageshow', resize);
-  still.addEventListener('change', () => { configureReveals(); resize(); });
+  still.addEventListener('change', () => {
+    if (still.matches) scenery.getAnimations({subtree: true}).forEach(animation => animation.finish());
+    configureReveals();
+    resize();
+  });
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(main);
   document.fonts?.ready.then(resize);
   configureReveals();

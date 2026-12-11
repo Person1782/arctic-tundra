@@ -9,6 +9,45 @@
   let heroHeight = hero.offsetHeight;
   let visible = true;
 
+  // Assemble the deck once on entry. Each print travels on its own plane,
+  // inside the outer layer that follows the reader's scroll position.
+  async function openPrints() {
+    const motion = matchMedia('(min-width: 951px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)');
+    if (!motion.matches || !invitation.animate || location.hash || scrollY > 8) return;
+    const paths = [
+      ['.print-far', -275, -115, -45, -18],
+      ['.print-middle', 152, -176, 38, 19],
+      ['.print-near', 118, 224, -42, -14]
+    ];
+    const flights = paths.map(([selector, x, y, yaw, roll], i) => {
+      const print = invitation.querySelector(selector);
+      const pose = (travel, depth, pitch) =>
+        `translate3d(${x * travel}%,${y * travel}%,0) perspective(1900px) translateZ(${depth}px) rotateY(${yaw * travel}deg) rotateX(${pitch}deg) rotateZ(${roll * travel}deg)`;
+      const animation = print.animate([
+        {transform: pose(1, -970, 15), easing: 'cubic-bezier(.32,.23,.44,.91)'},
+        {offset: .56, transform: pose(.19, -260, 7), easing: 'cubic-bezier(.19,.62,.21,1)'},
+        {offset: 1}
+      ], {delay: i * 115, duration: 1370, fill: 'backwards'});
+      animation.id = 'cover-arrival-' + i;
+      animation.pause();
+      return animation;
+    });
+    const finish = () => flights.forEach(flight => flight.cancel());
+    const onScroll = () => { if (scrollY > innerHeight * .16) finish(); };
+    motion.addEventListener('change', finish);
+    window.addEventListener('scroll', onScroll, {passive: true});
+    // Attach handlers before decoding so an early scroll can cancel safely.
+    const done = Promise.allSettled(flights.map(flight => flight.finished));
+    await Promise.allSettled([...invitation.querySelectorAll('img')].map(image => image.decode()));
+    if (motion.matches && scrollY <= innerHeight * .16 && !location.hash) {
+      flights.filter(flight => flight.playState !== 'idle').forEach(flight => flight.play());
+    } else finish();
+    await done;
+    motion.removeEventListener('change', finish);
+    window.removeEventListener('scroll', onScroll);
+  }
+  openPrints();
+
   // Only follow the pointer while the cover is on screen. Exponential damping
   // gives a consistent weight to the glass at different display refresh rates.
   function draw(time) {

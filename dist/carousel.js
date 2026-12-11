@@ -4,12 +4,17 @@
   const stage = root.querySelector('[data-carousel-stage]');
   const room = root.querySelector('.orbit-room');
   const cards = [...root.querySelectorAll('.orbit-card')];
+  const slots = cards.map(card => card.parentElement);
   const selectors = [...root.querySelectorAll('[data-go]')];
   const photos = cards.map(card => ({
     link: card.querySelector('.orbit-open'),
     caption: card.querySelector('figcaption')
   }));
   const count = cards.length;
+  // During a long filmstrip jump the departing photograph temporarily occupies
+  // the stop beside the requested one. Adjacent swipes keep their native order.
+  const stops = cards.map((card, index) => index);
+  let swappedStops;
   const caption = root.querySelector('[data-carousel-caption]');
   const counter = root.querySelector('.orbit-count');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -20,6 +25,10 @@
   let velocity = 0;
   let selected = -1;
   let width;
+  let height;
+  let interval;
+  let flightDirection = 1;
+  let previousPosition = 0;
   let frame = 0;
   let lastTime = 0;
   let pointer;
@@ -29,33 +38,55 @@
   let captionMotion;
 
   function draw() {
-    const still = reduced.matches;
-    const phase = position - Math.floor(position);
-    const fold = still ? 0 : Math.sin(Math.PI * phase) ** 2;
-    const lean = -7 * fold;
-    // The seven windows share a single slanted edge. Inside each window the
-    // photograph travels more slowly than its frame, like successive film gates.
-    room.style.transform = fold ? 'skewX(' + lean.toFixed(3) + 'deg)' : '';
-    select(wrap(Math.round(position)));
-    for (const [index, card] of cards.entries()) {
-      const slot = card.parentElement;
-      const distance = shortest(index - position);
-      const depth = Math.min(1, Math.abs(distance));
-      const inFrame = still ? index === selected : Math.abs(distance) < 1.07;
-      slot.style.visibility = inFrame ? 'visible' : 'hidden';
-      if (!inFrame) continue;
-      const x = still ? 0 : distance;
-      slot.style.transform = 'translate3d(' + (100 * x).toFixed(3) + '%,0,0)';
-      slot.style.pointerEvents = 'auto';
-      slot.style.setProperty('--fold', fold.toFixed(3));
-      if (still || (!fold && !x)) {
-        card.style.transform = '';
-        continue;
-      }
-      card.style.transform = 'translate3d(' + (-57 * x).toFixed(3) + '%,0,0) ' +
-        'skewX(' + (-lean).toFixed(3) + 'deg) perspective(1700px) ' +
-        'rotateY(' + (-5 * x).toFixed(3) + 'deg) scale(' + (1 + .18 * depth).toFixed(4) + ')';
+    const lower = Math.floor(position);
+    const fraction = position - lower;
+    if (!fraction || reduced.matches) {
+      interval = undefined;
+      previousPosition = position;
+      const active = stops[wrap(Math.round(position))];
+      slots.forEach((slot, index) => setRole(slot, index === active ? 'rest' : 'hidden'));
+      select(active);
+      return;
     }
+    // Keep the same two planes and the same stacking order when the reader
+    // pulls back mid-flight. Crossing a whole photograph starts a new flight.
+    if (lower !== interval) {
+      interval = lower;
+      flightDirection = position > previousPosition ? 1 : -1;
+    }
+    previousPosition = position;
+    const side = flightDirection;
+    const departing = stops[wrap(side > 0 ? lower : lower + 1)];
+    const arriving = stops[wrap(side > 0 ? lower + 1 : lower)];
+    const t = side > 0 ? fraction : 1 - fraction;
+    const remaining = 1 - t;
+    const arc = Math.sin(Math.PI * t);
+    slots.forEach((slot, index) => {
+      setRole(slot, index === arriving ? 'arriving' : index === departing ? 'departing' : 'hidden');
+    });
+    // The incoming print starts outside the frame and far behind the lens.
+    // Its arcing path straightens before contact with the edges of the screen.
+    pose(slots[arriving], side * width * 1.84 * remaining ** 2.5,
+      -height * (.12 * remaining + .115 * arc), -width * .91 * remaining ** 1.35,
+      side * -53 * remaining, 11 * remaining, side * 8 * remaining, remaining);
+    pose(slots[departing], -side * width * .36 * t, height * .09 * t,
+      -width * .62 * t, side * 18 * t, -7 * t, -side * 4 * t, t);
+    select(t < .52 ? departing : arriving);
+  }
+
+  function setRole(slot, role) {
+    if (slot.dataset.flight === role) return;
+    slot.dataset.flight = role;
+    if (role === 'rest' || role === 'hidden') {
+      slot.style.removeProperty('transform');
+      slot.style.removeProperty('--flight-light');
+    }
+  }
+
+  function pose(slot, x, y, z, yaw, pitch, roll, light) {
+    slot.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,' + z.toFixed(2) + 'px) ' +
+      'rotateY(' + yaw.toFixed(2) + 'deg) rotateX(' + pitch.toFixed(2) + 'deg) rotateZ(' + roll.toFixed(2) + 'deg)';
+    slot.style.setProperty('--flight-light', light.toFixed(3));
   }
 
   function select(index) {
@@ -78,7 +109,7 @@
     if (root.dataset.settled && !reduced.matches && caption.animate) {
       captionMotion?.cancel();
       captionMotion = caption.animate([
-        {opacity: .45, transform: 'translateY(4px)'},
+        {opacity: .84, transform: 'translateY(4px)'},
         {opacity: 1, transform: 'translateY(0)'}
       ], {duration: 260, easing: 'ease-out'});
     }
@@ -95,12 +126,17 @@
     // Closed-form critically damped spring is stable on both 60 and 144 Hz
     // displays and can reverse midflight without resetting its position.
     const offset = position - destination;
-    const speed = 12;
+    const speed = 8.5;
     const b = velocity + speed * offset;
     const decay = Math.exp(-speed * elapsed);
     position = destination + (offset + b * elapsed) * decay;
     velocity = (velocity - speed * b * elapsed) * decay;
     if (reduced.matches || (Math.abs(destination - position) < .0005 && Math.abs(velocity) < .009)) {
+      if (swappedStops) {
+        destination = stops[wrap(destination)];
+        for (const index of swappedStops) stops[index] = index;
+        swappedStops = undefined;
+      }
       position = destination;
       velocity = 0;
       lastTime = 0;
@@ -129,7 +165,18 @@
     }
   }
   function direct(index) {
-    go(destination + shortest(index - wrap(destination)));
+    const distance = shortest(stops.indexOf(index) - wrap(destination));
+    const landing = destination + distance;
+    if (root.dataset.settled === 'true' && !reduced.matches && Math.abs(distance) > 1) {
+      const origin = wrap(destination);
+      position = landing - Math.sign(distance);
+      previousPosition = position;
+      const neighbor = wrap(position);
+      stops[neighbor] = origin;
+      stops[origin] = neighbor;
+      swappedStops = [neighbor, origin];
+    }
+    go(landing);
   }
 
   root.addEventListener('click', event => {
@@ -240,7 +287,8 @@
   root.querySelector('.orbit-paddles').hidden = false;
   root.querySelector('.orbit-foot').hidden = false;
   function measure() {
-    width = cards[0].offsetWidth;
+    width = room.offsetWidth;
+    height = room.offsetHeight;
     draw();
   }
   select(0);

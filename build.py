@@ -146,13 +146,13 @@ def contents():
 
 def gallery_invitation():
     return f'''<a class="gallery-invitation" href="#field-gallery" aria-label="Explore the field gallery">
-      <span class="prints-arrival"><span class="prints-rig">
-        <span class="glass-print print-far">{img('ice.webp', loading='eager')}</span>
-        <span class="glass-print print-middle">{img('sun.webp', loading='eager')}</span>
-        <span class="glass-print print-near">{img('caribou.webp', loading='eager')}
+      <span class="prints-rig">
+        <span class="print-path path-ice"><span class="glass-print print-far">{img('ice.webp', loading='eager')}</span></span>
+        <span class="print-path path-sun"><span class="glass-print print-middle">{img('sun.webp', loading='eager')}</span></span>
+        <span class="print-path path-caribou"><span class="glass-print print-near">{img('caribou.webp', loading='eager')}
           <span class="print-caption">{icon('gallery')} Explore field gallery</span>
-        </span>
-      </span></span></a>'''
+        </span></span>
+      </span></a>'''
 
 
 def homepage():
@@ -213,7 +213,7 @@ def diagram(i):
         file, title, credit, w, h = ('permafrost-carbon-feedback.png', 'The permafrost positive feedback loop',
           source_link(carbon_source, 'University of Edinburgh · The Arctic Institute'), 604, 470)
     alt = escape(sections[3]['entries'][3]['answer'][i], quote=True)
-    return f'''<figure class="diagram"><a href="media/{file}" data-viewer aria-label="Enlarge {title.lower()}"><img src="media/{file}" width="{w}" height="{h}" loading="lazy" alt="{alt}"><span class="enlarge">{icon('expand')}</span></a><figcaption>{credit}</figcaption></figure>'''
+    return f'''<figure class="diagram"><a href="media/{file}" data-viewer aria-label="Enlarge {title.lower()}"><img src="media/{file}" width="{w}" height="{h}" style="--diagram-ratio:{w}/{h}" loading="lazy" alt="{alt}"><span class="enlarge">{icon('expand')}</span></a><figcaption>{credit}</figcaption></figure>'''
 
 
 def scenarios(entry):

@@ -79,7 +79,11 @@
     z-index: 0; transform-origin: 0 0; perspective: none;
     transform: translate3d(61.5%,36%,0) rotate(-4deg) scale(.33);
   }
+  .gallery-invitation .prints-rig, .gallery-invitation .print-path { transform-style: flat; }
   .gallery-invitation .prints-rig { transform: none; }
+  .gallery-invitation .path-ice { z-index: 0; }
+  .gallery-invitation .path-sun { z-index: 1; }
+  .gallery-invitation .path-caribou { z-index: 2; }
   .gallery-invitation .glass-print {
     padding: 0; border: 0; border-radius: clamp(22px,2.6vw,54px);
     box-shadow: none; background: transparent;
@@ -122,8 +126,7 @@
   .has-landscape-motion .hero-copy { transform-origin: 0 75%; }
   .has-landscape-motion .gallery-invitation { transform-origin: 0 0; }
 
-  /* Pinning occupies a little over half a screen. The camera keeps travelling
-     a few inches into the unpinned exit so the landscape never stops abruptly. */
+  /* The camera keeps travelling into the unpinned exit. */
   .has-landscape-motion .landscape-sky { animation-name: sky-travel; }
   .has-landscape-motion .landscape-horizon { animation-name: ridge-travel; }
   .has-landscape-motion .landscape-valley { animation-name: river-travel; }
@@ -131,8 +134,9 @@
   .has-landscape-motion .gallery-invitation { animation-name: cover-print-travel; }
   .has-landscape-motion .print-caption { animation-name: cover-label-travel; }
   .has-landscape-motion .print-near::after { animation-name: cover-rim-travel; }
-  .has-landscape-motion .print-far, .has-landscape-motion .print-middle { animation-name: prints-fall-away; }
-  .has-landscape-motion :is(.landscape-sky, .landscape-horizon, .landscape-valley, .hero-copy, .gallery-invitation, .print-caption, .print-far, .print-middle), .has-landscape-motion .print-near::after {
+  .has-landscape-motion .path-ice { animation-name: ice-flyby; }
+  .has-landscape-motion .path-sun { animation-name: sun-flyby; }
+  .has-landscape-motion :is(.landscape-sky, .landscape-horizon, .landscape-valley, .hero-copy, .gallery-invitation, .print-caption, .path-ice, .path-sun), .has-landscape-motion .print-near::after {
     animation-duration: 1s;
     animation-fill-mode: both;
     animation-timing-function: linear;
@@ -140,7 +144,7 @@
     animation-delay: var(--cover-phase, 0s);
   }
   @supports (animation-timeline: scroll(root)) and (animation-range: 0px 100px) {
-    .has-native-landscape :is(.landscape-sky, .landscape-horizon, .landscape-valley, .hero-copy, .gallery-invitation, .print-caption, .print-far, .print-middle), .has-native-landscape .print-near::after {
+    .has-native-landscape :is(.landscape-sky, .landscape-horizon, .landscape-valley, .hero-copy, .gallery-invitation, .print-caption, .path-ice, .path-sun), .has-native-landscape .print-near::after {
       animation-duration: auto;
       animation-delay: 0s;
       animation-play-state: running;
@@ -166,16 +170,25 @@
     to { transform: translate3d(0,1.8svh,0) scale(.85); }
   }
   @keyframes cover-print-travel {
-    0% { transform: translate3d(61.5%,36%,0) rotate(-4deg) scale(.33); }
-    23% { transform: translate3d(60%,30%,0) rotate(-2deg) scale(.37); animation-timing-function: cubic-bezier(.34,0,.2,1); }
-    83% { transform: translate3d(-1%,-1%,0) rotate(0deg) scale(1.02); }
-    100% { transform: translate3d(-2%,-.8%,0) rotate(0deg) scale(1.035); }
+    0% { transform: translate3d(61.5%,36%,0) perspective(1800px) rotateY(0deg) rotateX(0deg) rotateZ(-4deg) scale(.33); }
+    23% { transform: translate3d(58%,32%,0) perspective(1800px) rotateY(-23deg) rotateX(8deg) rotateZ(-6deg) scale(.39); animation-timing-function: cubic-bezier(.31,.08,.23,1); }
+    82% { transform: translate3d(-1%,-1%,0) perspective(1800px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1.02); }
+    100% { transform: translate3d(-2%,-.8%,0) perspective(1800px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1.035); }
+  }
+  @keyframes ice-flyby {
+    0%, 3% { transform: translate3d(0,0,0) perspective(2000px) translateZ(0) rotateY(0deg) rotateZ(0deg); opacity: 1; }
+    22% { transform: translate3d(-75%,-52%,0) perspective(2000px) translateZ(135px) rotateY(-22deg) rotateZ(-12deg); opacity: 1; }
+    51%, 100% { transform: translate3d(-295%,-205%,0) perspective(2000px) translateZ(530px) rotateY(-46deg) rotateZ(-25deg); opacity: 0; }
+  }
+  @keyframes sun-flyby {
+    0%, 8% { transform: translate3d(0,0,0) perspective(2000px) translateZ(0) rotateY(0deg) rotateZ(0deg); opacity: 1; }
+    28% { transform: translate3d(32%,-64%,0) perspective(2000px) translateZ(160px) rotateY(24deg) rotateZ(11deg); opacity: 1; }
+    57%, 100% { transform: translate3d(167%,-233%,0) perspective(2000px) translateZ(550px) rotateY(44deg) rotateZ(27deg); opacity: 0; }
   }
   @keyframes cover-label-travel {
     0%, 23% { transform: scale(2.85); opacity: 1; }
     55%, 100% { transform: scale(1); opacity: 0; }
   }
   @keyframes cover-rim-travel { 0%, 33% { opacity: 1; } 75%, 100% { opacity: 0; } }
-  @keyframes prints-fall-away { 0%, 24% { opacity: 1; } 66%, 100% { opacity: 0; } }
 }
 @media print { .cover-landscape { display: none; } }

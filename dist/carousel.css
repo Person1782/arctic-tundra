@@ -91,14 +91,25 @@
   overflow: hidden; scroll-snap-type: none; touch-action: pan-y;
   user-select: none; cursor: grab;
 }
-.field-carousel.is-ready .orbit-room { display: block; position: relative; pointer-events: none; }
-.field-carousel.is-ready .orbit-slot { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.field-carousel.is-ready .orbit-room {
+  display: block; position: relative; pointer-events: none;
+  perspective: max(650px, 110vw); perspective-origin: 50% 50%;
+  background: linear-gradient(150deg, #0e2d37ed, #0b222bce 50%, #071c25f2),
+              url("media/aerial.webp") center / cover;
+}
+.field-carousel.is-ready .orbit-slot { position: absolute; inset: 0; overflow: hidden; pointer-events: auto; }
+.field-carousel.is-ready .orbit-slot[data-flight='hidden'] { visibility: hidden; pointer-events: none; }
+.orbit-slot[data-flight='arriving'] { z-index: 2; box-shadow: 0 24px 75px #011219a8; }
+.orbit-slot[data-flight='departing'] { z-index: 1; box-shadow: 0 14px 50px #01121994; }
 .field-carousel.is-ready .orbit-open { cursor: grab; }
 .field-carousel.is-ready .orbit-slot::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(90deg,#0820275c,transparent 13%,transparent 85%,#071a214a);
-  box-shadow: inset 1px 0 0 #eefdf5c9, inset -1px 0 0 #0719238a;
-  opacity: var(--fold,0);
+  background: linear-gradient(122deg,#e0fff140 0%,transparent 35%,transparent 67%,#071a2140);
+  box-shadow: inset 0 0 0 2px #d6fff0d9;
+  opacity: var(--flight-light,0);
+}
+.field-carousel.is-ready .orbit-slot[data-flight='departing']::after {
+  background: linear-gradient(130deg,#0a2737bd,#081c23de);
 }
 @media screen and (prefers-reduced-motion: no-preference) {
   .field-carousel.is-ready .orbit-plane { translate: 0 var(--orbit-elevation, 0%); }
