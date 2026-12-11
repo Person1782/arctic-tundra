@@ -3,13 +3,14 @@ from html import escape
 
 
 def render_carousel(photo_by_file):
-    files = (
-        'caribou.webp', 'methane-ice.webp', 'eroding-coast.webp', 'fish-rack.webp',
-        'snowy-owl.webp', 'rainbow.webp', 'sun.webp',
+    scenes = (
+        ('caribou.webp', 'bank'), ('methane-ice.webp', 'lens'),
+        ('eroding-coast.webp', 'shore'), ('fish-rack.webp', 'bank'),
+        ('snowy-owl.webp', 'swoop'), ('rainbow.webp', 'horizon'), ('sun.webp', 'light'),
     )
     cards, selectors = [], []
-    count = len(files)
-    for index, filename in enumerate(files):
+    count = len(scenes)
+    for index, (filename, reveal) in enumerate(scenes):
         photo = photo_by_file[filename]
         caption = escape(photo['caption'])
         alt = escape(photo.get('alt') or photo['caption'], quote=True)
@@ -18,7 +19,7 @@ def render_carousel(photo_by_file):
         wide_source = ('<source media="(min-width: 900px) and (min-aspect-ratio: 4/3)" '
                        'srcset="media/gallery-owl-sky.webp" width="2880" height="1260">'
                        if filename == 'snowy-owl.webp' else '')
-        cards.append(f'''<div class="orbit-slot"><figure class="orbit-card" data-index="{index}" role="group"
+        cards.append(f'''<div class="orbit-slot" data-reveal="{reveal}"><figure class="orbit-card" data-index="{index}" role="group"
           aria-label="Photograph {index + 1} of {count}">
           <a class="orbit-open" href="media/{filename}" data-viewer aria-label="Enlarge photograph: {alt}">
           <picture class="orbit-plane">{wide_source}<img src="media/{filename}" width="{photo['width']}" height="{photo['height']}"
@@ -27,7 +28,7 @@ def render_carousel(photo_by_file):
         selectors.append(f'''<button type="button" data-go="{index}" aria-label="{index + 1} of {count}: {alt}">
           <img src="media/{filename}" width="70" height="46" loading="lazy" decoding="async" alt=""></button>''')
 
-    first = photo_by_file[files[0]]
+    first = photo_by_file[scenes[0][0]]
     return f'''<section class="field-carousel" id="field-gallery" data-carousel aria-labelledby="orbit-title">
       <div class="orbit-head"><h2 id="orbit-title">Field <em>gallery</em></h2></div>
       <div class="orbit-stage" data-carousel-stage tabindex="0" role="group"

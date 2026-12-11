@@ -354,6 +354,8 @@ section[tabindex="-1"]:focus { outline: none; }
 }
 .story-photo figcaption { max-width: 52ch; }
 .research-copy { min-width: 0; max-width: 73ch; }
+.photo-rail:empty { display: none; }
+.research-copy > .story-photo { margin-block: 12px 44px; }
 .inline-photo { margin-block: 22px 12px; }
 .inline-photo img { aspect-ratio: 1.85; }
 .question { padding: 23px 0 28px; border-bottom: 1px solid var(--line); }

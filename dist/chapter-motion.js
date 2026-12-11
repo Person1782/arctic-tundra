@@ -1,50 +1,110 @@
 (() => {
   const desktop = matchMedia('screen and (min-width: 901px) and (min-height: 521px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Each row follows the corresponding chapter's questions. Keep each kind of
+  // reveal next to the subject it introduces, even on a direct question link.
+  const sequence = [
+    ['horizon', 'aperture', 'rise', 'exposure', 'shutters'],
+    ['shutters', 'exposure', 'fold', 'aperture'],
+    ['horizon', 'rise', 'diagonal', 'shutters', 'aperture'],
+    ['fold', 'shutters', 'rise', 'aperture'],
+    ['exposure', 'horizon', 'shutters', 'diagonal'],
+    ['bank', 'aperture', 'horizon', 'exposure', 'rise'],
+    ['rise', 'fold', 'diagonal', 'shutters', 'bank'],
+    ['diagonal', 'bank', 'rise', 'horizon']
+  ];
+  // These animations are only instantiated for a photograph in transition.
+  // Its predecessor stays fully visible behind every aperture and moving edge.
+  const entrances = {
+    horizon: [
+      {clipPath: 'inset(43% 0 57% 0)', transform: 'scale(1.19)'},
+      {offset: .48, clipPath: 'inset(26% 0 31% 0)', transform: 'scale(1.065)'},
+      {clipPath: 'inset(0)', transform: 'scale(1)'}
+    ],
+    aperture: [
+      {clipPath: 'circle(0% at var(--focus-x) 43%)', transform: 'scale(1.21)'},
+      {offset: .5, clipPath: 'circle(38% at var(--focus-x) 43%)', transform: 'scale(1.08)'},
+      {clipPath: 'circle(118% at var(--focus-x) 43%)', transform: 'scale(1)'}
+    ],
+    rise: [
+      {transform: 'perspective(110vw) translate3d(0,155%,0) rotateX(48deg) rotateZ(calc(var(--side) * -6deg)) scale(.78)'},
+      {offset: .59, transform: 'perspective(110vw) translate3d(0,16%,0) rotateX(14deg) rotateZ(calc(var(--side) * -2deg)) scale(.99)'},
+      {transform: 'perspective(110vw) translate3d(0,0,0) rotateX(0deg) rotateZ(0deg) scale(1)'}
+    ],
+    exposure: [
+      {opacity: 0, transform: 'scale(1.66)'},
+      {offset: .46, opacity: .76, transform: 'scale(1.19)'},
+      {opacity: 1, transform: 'scale(1)'}
+    ],
+    // One unbroken image appears in two outer windows. Their diagonal edges
+    // meet on the same pixels, including when the reader drags the page back.
+    shutters: [
+      {clipPath: 'polygon(0 0,0% 0,0% 100%,100% 100%,100% 0,100% 0,100% 100%,0 100%)'},
+      {offset: .48, clipPath: 'polygon(0 0,32% 0,23% 100%,78% 100%,69% 0,100% 0,100% 100%,0 100%)'},
+      {clipPath: 'polygon(0 0,54% 0,45% 100%,45% 100%,54% 0,100% 0,100% 100%,0 100%)'}
+    ],
+    fold: [
+      {opacity: 0, transform: 'perspective(150vw) rotateY(calc(var(--side) * -89deg))'},
+      {offset: .12, opacity: 1, transform: 'perspective(150vw) rotateY(calc(var(--side) * -77deg))'},
+      {opacity: 1, transform: 'perspective(150vw) rotateY(0deg)'}
+    ],
+    diagonal: [
+      {clipPath: 'polygon(0 0,0 0,0 0,0 0)', transform: 'scale(1.13)'},
+      {offset: .51, clipPath: 'polygon(0 0,100% 0,50% 54%,0 100%)', transform: 'scale(1.04)'},
+      {clipPath: 'polygon(0 0,100% 0,100% 100%,0 100%)', transform: 'scale(1)'}
+    ],
+    bank: [
+      {transform: 'perspective(95vw) translate3d(calc(var(--side) * 170%),-20%,-65vw) rotateY(calc(var(--side) * -49deg)) rotateZ(calc(var(--side) * 13deg))'},
+      {offset: .52, transform: 'perspective(95vw) translate3d(calc(var(--side) * 38%),5%,-16vw) rotateY(calc(var(--side) * -17deg)) rotateZ(calc(var(--side) * -3deg))'},
+      {transform: 'perspective(95vw) translate3d(0,0,0) rotateY(0deg) rotateZ(0deg)'}
+    ]
+  };
+
   const spreads = [...document.querySelectorAll('.story-section')].map((section, index) => {
     const rail = section.querySelector('[data-photo-rail]');
-    const frames = [...rail.querySelectorAll('[data-photo-at]')].map(figure => {
+    const frames = [...section.querySelectorAll('[data-photo-at]')].map(figure => {
+      const number = Number(figure.dataset.photoAt);
       const image = figure.querySelector('img');
+      const question = document.getElementById(section.id + '-q' + number);
       const print = document.createElement('span');
       print.className = 'chapter-print';
+      const entrance = sequence[index][number - 1];
+      print.dataset.entrance = entrance;
       image.before(print);
       print.append(image);
-      const question = document.getElementById(section.id + '-q' + figure.dataset.photoAt);
-      return {figure, image, print, question, links: [...figure.querySelectorAll('a')], phase: null, camera: null};
+      return {figure, image, print, question, entrance, links: [...figure.querySelectorAll('a')]};
     });
-    const previous = section.previousElementSibling;
-    const departing = previous?.querySelector('.story-photo:last-child img, .passage-photo img, .map-figure img');
-    const approach = departing?.getAttribute('src') || 'media/tundra.webp';
-    return {section, rail, frames, approach, index, current: -1};
+    return {section, rail, frames, current: -1};
   });
   let pending = 0;
   let needsMeasure = true;
   let viewport = 1;
+  const unit = value => Math.max(0, Math.min(1, value));
 
   function measure(y) {
     viewport = innerHeight;
-    const halfFlight = Math.min(viewport * .32, 370);
+    const anchorInset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     for (const spread of spreads) {
       const bounds = spread.section.getBoundingClientRect();
       spread.start = bounds.top + y;
       spread.end = bounds.bottom + y;
-      const centers = spread.frames.map(({question}) => question.getBoundingClientRect().top + y - viewport * .50);
-      for (const [i, frame] of spread.frames.entries()) {
-        // The question's actual position gives the open side even when the owl
-        // and fox in chapter six switch the reading column halfway through.
+      let previousHold = spread.start;
+      for (const frame of spread.frames) {
         const rect = frame.question.getBoundingClientRect();
-        frame.side = rect.left + rect.width * .5 < innerWidth * .5 ? 1 : -1;
-        frame.lift = (i + spread.index) % 2 ? 1 : -1;
-        if (i === 0) {
-          frame.enter = spread.start - viewport * .84;
-          frame.land = spread.start - viewport * .13;
-        } else {
-          // Finish one pass before another begins, including at large text zoom.
-          const previous = i === 1 ? spread.start : centers[i - 1];
-          const next = i + 1 < centers.length ? centers[i + 1] : spread.end;
-          frame.enter = centers[i] - Math.min(halfFlight, (centers[i] - previous) * .48);
-          frame.land = centers[i] + Math.min(halfFlight, (next - centers[i]) * .48);
-        }
+        const top = rect.top + y;
+        const side = rect.left + rect.width * .5 < innerWidth * .5 ? 1 : -1;
+        frame.side = side;
+        frame.print.style.setProperty('--side', side);
+        frame.print.style.setProperty('--focus-x', side > 0 ? '72%' : '28%');
+        frame.print.style.setProperty('--hinge-x', side > 0 ? '100%' : '0%');
+        const readingPosition = top + Math.min(rect.height * .5, 180) - viewport * .45;
+        const bookmark = top - anchorInset;
+        // Hold the picture both when the card is centered for reading and when
+        // native navigation aligns its heading underneath the mast.
+        frame.land = Math.min(readingPosition, bookmark) - 4;
+        frame.enter = Math.max(frame.land - viewport * .44, Math.min(previousHold + 4, frame.land - 48));
+        previousHold = Math.max(readingPosition, bookmark);
       }
     }
     needsMeasure = false;
@@ -62,70 +122,87 @@
       }
     });
     spread.current = current;
-    if (focused) spread.frames[current].figure.querySelector('a').focus({preventScroll: true});
+    if (focused) {
+      const destination = spread.frames[current]?.links[0] || spread.section;
+      destination.focus({preventScroll: true});
+    }
   }
 
-  const unit = value => Math.max(0, Math.min(1, value));
+  function prepare(frame) {
+    if (!frame || frame.requested) return;
+    frame.requested = true;
+    frame.image.loading = 'eager';
+    const ready = () => {
+      frame.ready = frame.image.naturalWidth > 0;
+      schedule();
+    };
+    if (frame.image.decode) frame.image.decode().then(ready, ready);
+    else if (frame.image.complete) ready();
+    else frame.image.addEventListener('load', ready, {once: true});
+  }
 
-  // The print approaches from its exposed side on a shallow arc. Perspective
-  // projects actual depth and rotation; the image itself stays sharp throughout.
-  function fly(frame, phase) {
+  function seek(frame, phase) {
     if (phase === frame.phase) return;
     frame.phase = phase;
     frame.figure.style.visibility = phase > 0 ? 'visible' : 'hidden';
     frame.figure.inert = phase === 0;
-    const flying = phase > 0 && phase < 1;
-    frame.print.classList.toggle('in-flight', flying);
-    if (!flying) {
-      frame.print.style.removeProperty('transform');
+    const moving = phase > 0 && phase < 1;
+    frame.print.classList.toggle('in-flight', moving);
+    if (!moving) {
+      frame.animation?.cancel();
+      frame.animation = null;
       frame.print.style.removeProperty('--rim');
       return;
     }
-    const t = phase * phase * (3 - 2 * phase);
-    const away = 1 - t;
-    const arc = Math.sin(t * Math.PI);
-    const x = frame.side * (119 * away * away + 32 * away);
-    const y = frame.lift * (29 * away * away - 13 * arc);
-    const depth = -85 * away;
-    const yaw = frame.side * (-56 * away + 6 * arc);
-    const pitch = frame.lift * (17 * away + 6 * arc);
-    const roll = frame.side * frame.lift * (15 * away - 5 * arc);
-    frame.print.style.transform = 'perspective(90vw) translate3d(' + x.toFixed(3) + '%,' +
-      y.toFixed(3) + '%,' + depth.toFixed(3) + 'vw) rotateY(' + yaw.toFixed(3) +
-      'deg) rotateX(' + pitch.toFixed(3) + 'deg) rotateZ(' + roll.toFixed(3) +
-      'deg) scale(' + (1 - .21 * away).toFixed(4) + ')';
-    frame.print.style.setProperty('--rim', unit((1 - phase) / .22).toFixed(3));
+    if (!frame.animation) {
+      frame.animation = frame.print.animate(entrances[frame.entrance], {
+        duration: 1000, easing: 'cubic-bezier(.45,.04,.46,1)', fill: 'both'
+      });
+      frame.animation.pause();
+    }
+    frame.animation.currentTime = phase * 1000;
+    if (['bank', 'fold', 'rise'].includes(frame.entrance)) {
+      frame.print.style.setProperty('--rim', unit((1 - phase) / .22).toFixed(3));
+    }
   }
 
   function project(spread, y) {
     const {frames} = spread;
-    const motion = !reduced.matches;
-    let current = 0;
+    const motion = !reduced.matches && typeof frames[0].print.animate === 'function';
+    let target = 0;
+    while (target + 1 < frames.length && y >= frames[target + 1].enter) target++;
+    // Decode the neighbour on either side before it is needed. A fast jump
+    // goes straight to its destination without decoding every crossed photo.
+    prepare(frames[target - 1]);
+    prepare(frames[target]);
+    prepare(frames[target + 1]);
+    let current = -1;
     let covered = false;
-    // A departing exposure stays completely opaque until the next print lands,
-    // including when the reader reverses partway through a bank.
     for (let i = frames.length - 1; i >= 0; i--) {
       const frame = frames[i];
       const progress = unit((y - frame.enter) / (frame.land - frame.enter));
-      const phase = motion ? progress : Number(i === 0 || progress >= .5);
-      fly(frame, covered ? 0 : phase);
-      if (phase >= .58) current = Math.max(i, current);
+      let phase = motion ? progress : Number(progress >= .5);
+      if (covered || !frame.ready) phase = 0;
+      seek(frame, phase);
+      const dominantAt = frame.entrance === 'exposure' ? .38 : .52;
+      if (phase >= dominantAt) current = Math.max(i, current);
       covered ||= phase === 1;
-      if (frame.phase === 0 || !motion) continue;
+      if (!phase || !motion) continue;
 
       const end = i + 1 < frames.length ? frames[i + 1].land : spread.end;
       const distance = unit((y - frame.enter) / Math.max(1, end - frame.enter));
-      const camera = 'translate3d(' + (-frame.side * (distance - .5) * 5).toFixed(3) +
-        '%,calc(' + ((distance - .5) * 10).toFixed(3) + '% * var(--vertical-travel, 1)),0) scale(' +
-        (1.18 - .06 * distance).toFixed(4) + ')';
+      const next = frames[i + 1];
+      const push = next?.entrance === 'exposure' ? .20 * next.phase : 0;
+      const camera = 'translate3d(' + (-frame.side * (distance - .5) * 4).toFixed(3) +
+        '%,calc(' + ((distance - .5) * 8).toFixed(3) + '% * var(--vertical-travel, 1)),0) scale(' +
+        (1.13 - .04 * distance + push).toFixed(4) + ')';
       if (camera !== frame.camera) {
         frame.image.style.setProperty('--camera', camera);
         frame.camera = camera;
       }
     }
-    if (motion && y >= spread.start - viewport * 1.15 && y < frames[0].land &&
-        !spread.rail.style.getPropertyValue('--entry-ground')) {
-      spread.rail.style.setProperty('--entry-ground', 'url("' + spread.approach + '")');
+    if (spread.rail.dataset.intro && !spread.rail.style.getPropertyValue('--entry-ground')) {
+      spread.rail.style.setProperty('--entry-ground', 'url("' + spread.rail.dataset.intro + '")');
     }
     select(spread, current);
   }
@@ -134,12 +211,16 @@
     pending = 0;
     if (!desktop.matches) return;
     const y = scrollY;
-    const measured = needsMeasure;
-    if (measured) measure(y);
+    if (needsMeasure) measure(y);
     for (const spread of spreads) {
-      if (measured || (y + viewport >= spread.start - 240 && y <= spread.end + 240)) {
-        project(spread, y);
+      const near = y + viewport * 1.6 >= spread.start && y <= spread.end + viewport * .6;
+      if (near) project(spread, y);
+      else if (spread.near) {
+        const lastVisible = y < spread.start ? 0 : spread.frames.length - 1;
+        spread.frames.forEach((frame, i) => seek(frame, Number(i === lastVisible)));
+        select(spread, lastVisible);
       }
+      spread.near = near;
     }
   }
 
@@ -157,21 +238,25 @@
     for (const spread of spreads) {
       spread.section.classList.toggle('is-immersive', desktop.matches);
       spread.current = -1;
-      for (const frame of spread.frames) {
-        frame.figure.classList.remove('is-current');
+      spread.near = false;
+      for (const [index, frame] of spread.frames.entries()) {
+        if (desktop.matches && frame.figure.parentElement !== spread.rail) spread.rail.append(frame.figure);
+        if (!desktop.matches && frame.question.nextElementSibling !== frame.figure) frame.question.after(frame.figure);
+        frame.animation?.cancel();
+        frame.animation = null;
         frame.print.classList.remove('in-flight');
-        frame.print.style.removeProperty('transform');
-        frame.print.style.removeProperty('--rim');
+        frame.figure.classList.remove('is-current');
         frame.figure.inert = false;
-        for (const link of frame.links) link.removeAttribute('tabindex');
         frame.figure.style.removeProperty('visibility');
+        for (const link of frame.links) link.removeAttribute('tabindex');
         frame.image.style.removeProperty('--camera');
         frame.phase = null;
         frame.camera = null;
+        if (desktop.matches) seek(frame, Number(index === 0));
       }
+      if (desktop.matches) select(spread, 0);
     }
-    needsMeasure = true;
-    render();
+    resize();
   }
 
   window.addEventListener('scroll', schedule, {passive: true});

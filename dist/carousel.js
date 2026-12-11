@@ -59,24 +59,51 @@
     const departing = stops[wrap(side > 0 ? lower : lower + 1)];
     const arriving = stops[wrap(side > 0 ? lower + 1 : lower)];
     const t = side > 0 ? fraction : 1 - fraction;
-    const remaining = 1 - t;
-    const arc = Math.sin(Math.PI * t);
     slots.forEach((slot, index) => {
       setRole(slot, index === arriving ? 'arriving' : index === departing ? 'departing' : 'hidden');
     });
-    // The incoming print starts outside the frame and far behind the lens.
-    // Its arcing path straightens before contact with the edges of the screen.
-    pose(slots[arriving], side * width * 1.84 * remaining ** 2.5,
-      -height * (.12 * remaining + .115 * arc), -width * .91 * remaining ** 1.35,
-      side * -53 * remaining, 11 * remaining, side * 8 * remaining, remaining);
-    pose(slots[departing], -side * width * .36 * t, height * .09 * t,
-      -width * .62 * t, side * 18 * t, -7 * t, -side * 4 * t, t);
+    reveal(slots[arriving], slots[departing], t, side);
     select(t < .52 ? departing : arriving);
+  }
+
+  function reveal(front, back, t, side) {
+    const away = 1 - t;
+    const arc = Math.sin(Math.PI * t);
+    const style = front.dataset.reveal;
+    if (style === 'bank' || style === 'swoop') {
+      if (style === 'swoop') {
+        pose(front, side * width * .32 * away, -height * 2.5 * away ** 2,
+          -width * .46 * away, side * -23 * away, -36 * away, side * 12 * arc, away);
+      } else {
+        pose(front, side * width * 1.84 * away ** 2.5, -height * (.12 * away + .115 * arc),
+          -width * .91 * away ** 1.35, side * -53 * away, 11 * away, side * 8 * away, away);
+      }
+      pose(back, -side * width * .36 * t, height * .09 * t,
+        -width * .62 * t, side * 18 * t, -7 * t, -side * 4 * t, t);
+      return;
+    }
+
+    // The underlay still fills the screen through every opening in the mask.
+    // Both exposures sample the same drag position when the reader reverses.
+    pose(back, 0, 0, width * .055 * t, 0, 0, 0, t * .4);
+    pose(front, 0, 0, width * .14 * away, 0, 0, 0, 0);
+    if (style === 'lens') {
+      front.style.clipPath = `circle(${(100 * t).toFixed(2)}% at 57% 48%)`;
+    } else if (style === 'shore') {
+      const edge = 125 * away;
+      front.style.clipPath = `polygon(0 ${edge}%, 100% ${edge - 25}%, 100% 100%, 0 100%)`;
+    } else if (style === 'horizon') {
+      front.style.clipPath = `inset(${45 * away}% 0 ${55 * away}% 0)`;
+    } else if (style === 'light') {
+      front.style.opacity = (t * t * (3 - 2 * t)).toFixed(4);
+    }
   }
 
   function setRole(slot, role) {
     if (slot.dataset.flight === role) return;
     slot.dataset.flight = role;
+    slot.style.removeProperty('clip-path');
+    slot.style.removeProperty('opacity');
     if (role === 'rest' || role === 'hidden') {
       slot.style.removeProperty('transform');
       slot.style.removeProperty('--flight-light');

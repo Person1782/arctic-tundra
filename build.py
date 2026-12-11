@@ -20,17 +20,20 @@ photos = load('photos.json')
 photo_by_file = {p['file']: p for p in photos}
 sections = research['sections']
 names = ['Rishab Manas', 'Harit Kenia', 'Reyansh Singh', 'Siddharth Velayutham']
-chapter_photos = ['sun.webp', 'ice.webp', 'tundra.webp', 'permafrost.webp',
-                  'winter.webp', 'caribou.webp', 'kaktovik.webp', 'plants.webp']
-# The number is the first question illustrated by that photograph.
-chapter_sequences = {
-    1: [(3, 'observatory.webp')],
-    2: [(2, 'air-flasks.webp')],
-    3: [(3, 'plants-closeup.webp')],
-    4: [(2, 'albedo-rack.webp'), (4, 'methane-ice.webp')],
-    6: [(2, 'herd.webp'), (4, 'snowy-owl.webp'), (5, 'arctic-fox.webp')],
-    7: [(3, 'fish-rack.webp')],
-    8: [(3, 'wildfire-survey.webp')],
+# Each chapter has a separate title image and one exposure per research question.
+chapter_openers = (
+    'sun.webp', 'ice.webp', 'tundra.webp', 'permafrost.webp',
+    'winter.webp', 'caribou.webp', 'eroding-coast.webp', 'plants.webp',
+)
+question_photos = {
+    1: ['earth-globe.webp', 'sun.webp', 'atmosphere.webp', 'co2-model.webp', 'coal-station.webp'],
+    2: ['anomaly.webp', 'air-flasks.webp', 'columbia.webp', 'observatory.webp'],
+    3: ['tundra-lichens.webp', 'winter.webp', 'tundra-shrubs.webp', 'permafrost.webp', 'caribou.webp'],
+    4: ['thermokarst.webp', 'albedo-rack.webp', 'plants.webp', 'methane-ice.webp'],
+    5: ['co2-data.webp', 'radiation.webp', 'coastal-wetlands.webp', 'ice.webp'],
+    6: ['bear-cubs.webp', 'herd.webp', 'red-fox.webp', 'snowy-owl.webp', 'arctic-fox.webp'],
+    7: ['kaktovik.webp', 'selawik-camp.webp', 'fish-rack.webp', 'denali-road.webp', 'ice-survey.webp'],
+    8: ['kotzebue-wind.webp', 'aerial.webp', 'ground-temperature.webp', 'eroding-coast.webp'],
 }
 
 map_source = 'https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/'
@@ -141,7 +144,7 @@ def contents():
     links = []
     for section in sections:
         number = section['number']
-        links.append(f'''<li><a href="#chapter-{number}">{img(chapter_photos[number-1], cls='chapter-thumb')}<span class="chapter-number">{number:02}</span>
+        links.append(f'''<li><a href="#chapter-{number}">{img(question_photos[number][0], cls='chapter-thumb')}<span class="chapter-number">{number:02}</span>
           <span>{escape(chapter_title(section))}</span></a></li>''')
     return f'''<nav class="contents wrapper" id="chapters" tabindex="-1" aria-labelledby="contents-title">
       <div class="contents-landscape" aria-hidden="true"></div>
@@ -249,17 +252,18 @@ def question(s, q, index):
 def chapter(s):
     n = s['number']
     title = escape(chapter_title(s))
-    frames = [(1, chapter_photos[n-1]), *chapter_sequences.get(n, [])]
-    rail = ''.join(field_photo(file, 'story-photo', first_question) for first_question, file in frames)
     source_urls = [research['sources'][idx] for idx in section_source_indices.get(n, [])]
     chapter_sources = f'<aside class="chapter-sources"><h3>Sources:</h3>{refs(source_urls)}</aside>' if source_urls else ''
-    questions = ''.join(question(s, q, i) for i, q in enumerate(s['entries'], 1))
+    passages = []
+    for i, entry in enumerate(s['entries'], 1):
+        passages.append(question(s, entry, i))
+        passages.append(field_photo(question_photos[n][i-1], 'story-photo', i))
     reading_side = ' read-right' if n in (2, 4, 5) else ''
     return f'''<section class="story-section{reading_side}" id="chapter-{n}" tabindex="-1" aria-labelledby="chapter-{n}-title">
       <div class="wrapper"><header class="story-heading">
         <p class="kicker"><i></i>Section {n}:</p><h2 id="chapter-{n}-title">{title}</h2></header>
-        <div class="story-grid"><div class="photo-rail" data-photo-rail>{rail}</div>
-          <div class="research-copy">{questions}{chapter_sources}</div></div></div></section>'''
+        <div class="story-grid"><div class="photo-rail" data-photo-rail data-intro="media/{chapter_openers[n-1]}"></div>
+          <div class="research-copy">{''.join(passages)}{chapter_sources}</div></div></div></section>'''
 
 
 def entry_html(url):
@@ -290,7 +294,12 @@ def works_cited():
         f'North Slope Borough. “Utqiagvik.” <cite>North Slope Borough</cite>, {source_link(community_source, community_source)}.',
         f'University of Edinburgh. “The Permafrost Positive Feedback Loop.” <cite>The Arctic Institute</cite>, {source_link(carbon_source, carbon_source)}.'
     ]
-    credit_list = ''.join(f'<li>{source_link(p["source"],p["caption"])} <span>{escape(p["credit"])} · {escape(p["license"])}</span></li>' for p in photos)
+    def photo_credit(photo):
+        license_name = escape(photo['license'])
+        if photo.get('licenseURL') and photo['licenseURL'] != photo['source']:
+            license_name = source_link(photo['licenseURL'], photo['license'])
+        return f'<li>{source_link(photo["source"], photo["caption"])} <span>{escape(photo["credit"])} · {license_name}</span></li>'
+    credit_list = ''.join(photo_credit(photo) for photo in photos)
     return f'''<section class="source-section" id="works-cited" tabindex="-1" aria-labelledby="works-title">
       <div class="wrapper source-page"><h2 id="works-title">Works <em>cited</em></h2>
       <nav class="source-nav" aria-label="Bibliography sections"><a href="#research-sources">Research sources</a><a href="#visual-sources">Map and diagrams</a><a href="#photo-credits">Photography</a></nav>

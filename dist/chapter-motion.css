@@ -80,12 +80,16 @@
     transform-origin: 50% 50%;
     backface-visibility: hidden;
   }
-  .is-immersive .chapter-print.in-flight {
+  .chapter-print[data-entrance="aperture"] { transform-origin: var(--focus-x) 43%; }
+  .chapter-print[data-entrance="fold"] { transform-origin: var(--hinge-x) 50%; }
+  .chapter-print[data-entrance="rise"] { transform-origin: 50% 78%; }
+  .chapter-print[data-entrance="exposure"] { transform-origin: var(--focus-x) 47%; }
+  .is-immersive .chapter-print.in-flight:is([data-entrance="bank"], [data-entrance="fold"], [data-entrance="rise"]) {
     border-radius: calc(1.05vw * var(--rim, 1));
     box-shadow: 0 2.8vh 3.8vw -.65vw #01141ad1, 0 .5vh .65vw #061c1c87;
     will-change: transform;
   }
-  .is-immersive .chapter-print.in-flight::after {
+  .is-immersive .chapter-print.in-flight:is([data-entrance="bank"], [data-entrance="fold"], [data-entrance="rise"])::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     border-radius: inherit;
     border: clamp(5px, .72vw, 13px) solid #e9efeb;
@@ -196,18 +200,30 @@
   .is-immersive.read-right .story-photo .photo-zoom {
     left: var(--plate-edge); right: auto;
   }
-  /* The owl flies on the left side of its photograph. Give it the open
-     half of the canvas as the research turns from caribou to the food web. */
-  #chapter-6.is-immersive .research-copy {
+  /* Hold the last tundra scene while its short card is read. Otherwise the
+     following map pushes the caribou's antlers above the sticky rail. */
+  #chapter-3.is-immersive .research-copy { padding-bottom: max(52svh, 320px); }
+  #chapter-3 .story-photo[data-photo-at="5"] img {
+    --vertical-travel: 0; object-position: 50% 0%; transform-origin: 20% 0%;
+  }
+  /* Keep the left side clear for the owl, fox and field scientist. */
+  #chapter-6.is-immersive .research-copy, #chapter-8.is-immersive .research-copy {
     width: calc(100% - 2 * var(--page-inset));
     grid-template-columns: minmax(0, 1fr);
   }
-  #chapter-6.is-immersive .research-copy > * {
+  #chapter-6.is-immersive .research-copy > *, #chapter-8.is-immersive .research-copy > * {
     width: var(--reading-width);
   }
   #chapter-6.is-immersive .research-copy > :nth-child(n+4) {
     justify-self: end;
     width: clamp(430px, 42vw, 755px);
+  }
+  #chapter-8.is-immersive #chapter-8-q3 { justify-self: end; }
+  #chapter-7 .story-photo[data-photo-at="5"] img {
+    --vertical-travel: .22; object-position: 50% 32%; transform-origin: 65% 31%;
+  }
+  #chapter-8 .story-photo[data-photo-at="3"] img {
+    --vertical-travel: .12; object-position: 50% 12%; transform-origin: 22% 15%;
   }
   #chapter-6 .story-photo:is([data-photo-at="4"], [data-photo-at="5"]) {
     --image-origin: 85% 50%;
