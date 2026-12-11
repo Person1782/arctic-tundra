@@ -1,0 +1,98 @@
+(() => {
+  const dialog = document.querySelector('.viewer');
+  if (!dialog || typeof dialog.showModal !== 'function') return;
+  const photo = dialog.querySelector('.viewer-image');
+  const caption = dialog.querySelector('figcaption');
+  const closeButton = dialog.querySelector('.viewer-close');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let opener;
+  let animation;
+  let closing = false;
+
+  // The thumbnail may crop its photograph. Scale uniformly and animate that crop
+  // away so shapes keep their proportions on the journey into the enlarged view.
+  function thumbnailFrame(small, large) {
+    const scale = Math.max(small.width / large.width, small.height / large.height);
+    const dx = small.left + small.width / 2 - large.left - large.width / 2;
+    const dy = small.top + small.height / 2 - large.top - large.height / 2;
+    const cropX = Math.max(0, (large.width - small.width / scale) / 2);
+    const cropY = Math.max(0, (large.height - small.height / scale) / 2);
+    return {
+      transform: 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + scale + ')',
+      clipPath: 'inset(' + cropY + 'px ' + cropX + 'px round 10px)'
+    };
+  }
+
+  function transition(out) {
+    animation?.cancel();
+    animation = null;
+    if (reduced.matches || !photo.animate) return;
+    const small = opener.querySelector('img').getBoundingClientRect();
+    const large = photo.getBoundingClientRect();
+    if (!small.width || !small.height || !large.width || !large.height) return;
+    const starts = thumbnailFrame(small, large);
+    const ends = {transform: 'translate3d(0,0,0) scale(1)', clipPath: 'inset(0px 0px round 8px)'};
+    animation = photo.animate(out ? [ends, starts] : [starts, ends], {
+      duration: out ? 260 : 460,
+      easing: out ? 'cubic-bezier(.48,0,.68,.35)' : 'cubic-bezier(.16,.80,.21,1)',
+      fill: 'both'
+    });
+    return animation;
+  }
+
+  function finish() {
+    if (!dialog.open) return;
+    dialog.close();
+    animation?.cancel();
+    animation = null;
+    closing = false;
+    dialog.classList.remove('is-closing');
+    document.documentElement.classList.remove('viewer-open');
+    opener?.focus({preventScroll: true});
+    opener = null;
+    photo.removeAttribute('src');
+  }
+
+  function close() {
+    if (closing || !dialog.open) return;
+    closing = true;
+    dialog.classList.add('is-closing');
+    let active;
+    if (!reduced.matches && animation?.playState === 'running') {
+      // A quick Escape can reverse an enlargement without jumping to its end.
+      animation.reverse();
+      active = animation;
+    } else {
+      active = transition(true);
+    }
+    if (active) active.finished.then(finish, finish);
+    else finish();
+  }
+
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const link = event.target.closest('a[data-viewer]');
+    if (!link || dialog.open) return;
+    const thumbnail = link.querySelector('img');
+    if (!thumbnail?.naturalWidth) return;
+    event.preventDefault();
+    opener = link;
+    photo.width = thumbnail.naturalWidth;
+    photo.height = thumbnail.naturalHeight;
+    photo.alt = thumbnail.alt;
+    photo.src = link.href;
+    const source = link.closest('figure').querySelector('figcaption');
+    caption.replaceChildren(...Array.from(source.childNodes, node => node.cloneNode(true)));
+    const root = document.documentElement;
+    root.style.setProperty('--viewer-gutter', (innerWidth - root.clientWidth) + 'px');
+    root.classList.add('viewer-open');
+    dialog.showModal();
+    if (photo.complete) transition(false);
+    else photo.decode().then(() => { if (opener === link && !closing) transition(false); }).catch(() => {});
+  });
+  dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
+  closeButton.addEventListener('click', close);
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) close();
+  });
+})();

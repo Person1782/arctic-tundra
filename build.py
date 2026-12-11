@@ -16,9 +16,19 @@ citations = load('citations.json')
 photos = load('photos.json')
 photo_by_file = {p['file']: p for p in photos}
 sections = research['sections']
-names = ['Rishab Manas', 'Harit Kenia', 'Reyansh Sign', 'Siddharth Velayutham']
+names = ['Rishab Manas', 'Harit Kenia', 'Reyansh Singh', 'Siddharth Velayutham']
 chapter_photos = ['sun.webp', 'ice.webp', 'tundra.webp', 'permafrost.webp',
                   'winter.webp', 'caribou.webp', 'kaktovik.webp', 'plants.webp']
+# The number is the first question illustrated by that photograph.
+chapter_sequences = {
+    1: [(3, 'observatory.webp')],
+    2: [(2, 'air-flasks.webp')],
+    3: [(3, 'plants-closeup.webp')],
+    4: [(2, 'albedo-rack.webp'), (4, 'methane-ice.webp')],
+    6: [(2, 'herd.webp')],
+    7: [(3, 'fish-rack.webp')],
+    8: [(3, 'wildfire-survey.webp')],
+}
 
 map_source = 'https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/'
 community_source = 'https://www.north-slope.org/our-communities/utqiagvik/'
@@ -30,6 +40,7 @@ icons = {
     'pin': '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/>',
     'menu': '<path d="M3 7h18M3 12h18M3 17h18"/>',
     'expand': '<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>',
+    'close': '<path d="m6 6 12 12M18 6 6 18"/>',
 }
 
 
@@ -53,10 +64,10 @@ def header():
     links = ''.join(f'<a href="#{anchor}">{label}</a>' for anchor, label in destinations)
     return f'''<a class="skip" href="#main">Skip to content</a>
     <header class="mast" id="top"><div class="mast-inner">{brand()}
-      <nav class="desktop-nav" aria-label="Main navigation">{links}</nav>
+      <nav class="desktop-nav" aria-label="Main navigation"><span class="nav-lens" aria-hidden="true"></span>{links}</nav>
       <div class="mast-actions">
       <details class="menu"><summary aria-label="Navigation menu">{icon('menu')}</summary>
-      <nav aria-label="Mobile navigation">{links}</nav></details></div></div></header>'''
+      <nav aria-label="Mobile navigation">{links}</nav></details></div></div><span class="reading-progress" aria-hidden="true"></span></header>'''
 
 
 def footer():
@@ -68,10 +79,20 @@ def page(title, main):
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{escape(title)} | Tundra Atlas</title>
     <meta name="description" content="Climate Change Research on Arctic Tundra, a Period 6 project.">
-    <meta name="theme-color" content="#f8f7f1"><link rel="icon" href="media/atlas-icon.svg" type="image/svg+xml">
+    <meta name="theme-color" content="#102c34"><link rel="icon" href="media/atlas-icon.svg" type="image/svg+xml">
     <link rel="preload" href="media/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="atlas.css"><script src="atlas.js" defer></script></head><body>
-    {header()}<main id="main">{main}</main>{footer()}</body></html>'''
+    <link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="viewer.css">
+    <script src="atlas.js" defer></script><script src="viewer.js" defer></script></head><body>
+    <svg class="optics-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+      <filter id="atlas-optics" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage href="media/glass-normal.png" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="rim"/>
+        <feDisplacementMap in="SourceGraphic" in2="rim" scale="15" xChannelSelector="R" yChannelSelector="G"/>
+      </filter></defs></svg>
+    {header()}<main id="main">{main}</main>{footer()}
+    <dialog class="viewer" aria-label="Enlarged field image" aria-describedby="viewer-caption">
+      <button class="viewer-close" type="button" aria-label="Close enlarged image" autofocus>{icon('close')}</button>
+      <figure class="viewer-figure"><div class="viewer-stage"><img class="viewer-image" alt=""></div>
+      <figcaption id="viewer-caption"></figcaption></figure></dialog></body></html>'''
 
 
 def img(file, alt='', loading='lazy', cls=''):
@@ -80,10 +101,13 @@ def img(file, alt='', loading='lazy', cls=''):
             f'alt="{escape(alt, quote=True)}" loading="{loading}" decoding="async">')
 
 
-def field_photo(file, cls):
+def field_photo(file, cls, question_number=None):
     p = photo_by_file[file]
-    return f'''<figure class="{cls}">{img(file, p['caption'])}
-      <figcaption>{escape(p['caption'])} {source_link(p['source'], p['credit'])}</figcaption></figure>'''
+    position = f' data-photo-at="{question_number}"' if question_number else ''
+    return f'''<figure class="{cls}"{position}><a href="media/{file}" class="photo-trigger" data-viewer
+      aria-label="Enlarge photograph: {escape(p['caption'], quote=True)}">{img(file, p.get('alt', p['caption']))}
+      <span class="photo-zoom" aria-hidden="true">{icon('expand')}</span></a>
+      <figcaption><span>{escape(p['caption'])}</span> {source_link(p['source'], p['credit'])}</figcaption></figure>'''
 
 
 def source_link(url, title):
@@ -97,7 +121,7 @@ def field_map():
       <dl class="map-facts"><div><dt>Community</dt><dd>Utqiaġvik, Alaska</dd></div>
       <div><dt>Indigenous people</dt><dd>Iñupiat</dd></div><div><dt>Local livelihoods</dt><dd>Subsistence hunting, fishing and whaling</dd></div></dl>
       <a class="underlink" href="{community_source}">Community profile · North Slope Borough</a></div>
-      <figure class="map-figure"><a href="media/field-map.webp" aria-label="Enlarge the Arctic locator map">
+      <figure class="map-figure"><a href="media/field-map.webp" data-viewer aria-label="Enlarge the Arctic locator map">
       <img src="media/field-map.webp" width="1350" height="990" loading="lazy" alt="Polar map of the Arctic Circle marking Utqiaġvik on the northern coast of Alaska."><span class="enlarge">{icon('expand')}</span></a>
       <figcaption>Polar locator map <span>Map data · {source_link(map_source, 'Natural Earth')}</span></figcaption></figure>
       </div></section>'''
@@ -107,7 +131,7 @@ def contents():
     links = []
     for section in sections:
         number = section['number']
-        links.append(f'''<li><a href="#chapter-{number}"><span class="chapter-number">{number:02}</span>
+        links.append(f'''<li><a href="#chapter-{number}">{img(chapter_photos[number-1], cls='chapter-thumb')}<span class="chapter-number">{number:02}</span>
           <span>{escape(section['title'])}</span></a></li>''')
     return f'''<nav class="contents wrapper" id="chapters" tabindex="-1" aria-labelledby="contents-title">
       <h2 id="contents-title">Contents</h2><ol class="contents-list">{''.join(links)}</ol></nav>'''
@@ -122,6 +146,10 @@ def homepage():
         body.append(chapter(section))
         if section['number'] == 3:
             body.append(field_map())
+        elif section['number'] == 5:
+            body.append(field_photo('eroding-coast.webp', 'panorama'))
+        elif section['number'] == 8:
+            body.append(field_photo('rainbow.webp', 'panorama'))
     return page('Arctic Tundra', f'''
     <section class="hero" id="overview" tabindex="-1" aria-labelledby="hero-title"><img class="hero-photo" width="1800" height="1201" src="media/aerial.webp" fetchpriority="high" alt="">
       <div class="hero-shade"></div><div class="wrapper hero-inner"><div class="hero-copy">
@@ -165,7 +193,7 @@ def diagram(i):
         file, title, credit, w, h = ('permafrost-carbon-feedback.png', 'The permafrost positive feedback loop',
           source_link(carbon_source, 'University of Edinburgh · The Arctic Institute'), 604, 470)
         alt = 'Arrows connect warming, permafrost thaw, microbial decomposition and greenhouse gas release back to warming.'
-    return f'''<figure class="diagram"><a href="media/{file}" aria-label="Enlarge {title.lower()}"><img src="media/{file}" width="{w}" height="{h}" loading="lazy" alt="{alt}"><span class="enlarge">{icon('expand')}</span></a><figcaption>{credit}</figcaption></figure>'''
+    return f'''<figure class="diagram"><a href="media/{file}" data-viewer aria-label="Enlarge {title.lower()}"><img src="media/{file}" width="{w}" height="{h}" loading="lazy" alt="{alt}"><span class="enlarge">{icon('expand')}</span></a><figcaption>{credit}</figcaption></figure>'''
 
 
 def scenarios(entry):
@@ -190,22 +218,25 @@ def question(s, q, index):
     else:
         content = ''.join(f'<p>{escape(p)}</p>' for p in paragraphs)
     linked = q['sources'] or [research['sources'][i] for i in question_source_indices.get((number, index), [])]
-    extra_photo = {(6, 2): 'herd.webp', (8, 4): 'rainbow.webp'}.get((number, index))
-    photo = field_photo(extra_photo, 'inline-photo') if extra_photo else ''
+    photo = ''
+    if (number, index) == (6, 4):
+        wildlife = ('snowy-owl.webp', 'arctic-fox.webp')
+        photo = '<div class="photo-pair">' + ''.join(field_photo(file, 'field-image') for file in wildlife) + '</div>'
     return f'<section class="question" id="chapter-{number}-q{index}"><h3>{escape(q["question"])}</h3>{content}{refs(linked)}{photo}</section>'
 
 
 def chapter(s):
     n = s['number']
     title = escape(s['title'])
-    image = chapter_photos[n-1]
+    frames = [(1, chapter_photos[n-1]), *chapter_sequences.get(n, [])]
+    rail = ''.join(field_photo(file, 'story-photo', first_question) for first_question, file in frames)
     source_urls = [research['sources'][idx] for idx in section_source_indices.get(n, [])]
     chapter_sources = f'<aside class="chapter-sources"><h3>Chapter sources</h3>{refs(source_urls)}</aside>' if source_urls else ''
     questions = ''.join(question(s, q, i) for i, q in enumerate(s['entries'], 1))
     return f'''<section class="story-section" id="chapter-{n}" tabindex="-1" aria-labelledby="chapter-{n}-title">
       <div class="wrapper"><header class="story-heading">
         <p class="kicker"><i></i>Section {n:02}</p><h2 id="chapter-{n}-title">{title}</h2></header>
-        <div class="story-grid">{field_photo(image, 'story-photo')}
+        <div class="story-grid"><div class="photo-rail" data-photo-rail>{rail}</div>
           <div class="research-copy">{questions}{chapter_sources}</div></div></div></section>'''
 
 

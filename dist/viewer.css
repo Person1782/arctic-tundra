@@ -1,0 +1,48 @@
+html.viewer-open { overflow: hidden; }
+html.viewer-open body { padding-right: var(--viewer-gutter, 0px); }
+.viewer:not([open]) { display: none; }
+.viewer {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; color: #f6fbfa; background: transparent; overflow: hidden;
+}
+.viewer::backdrop { background: rgba(5,17,23,.94); }
+.viewer[open]::backdrop { animation: darken .32s ease-out both; }
+.viewer.is-closing::backdrop { animation: lighten .25s ease-in both; }
+@keyframes darken { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lighten { from { opacity: 1; } to { opacity: 0; } }
+.viewer-figure {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px;
+  height: 100%; padding: clamp(54px, 7vh, 84px) clamp(18px, 6vw, 110px) 25px;
+  pointer-events: none; margin: 0;
+}
+.viewer-stage { display: grid; place-items: center; min-height: 0; max-width: 100%; max-height: 100%; }
+.viewer-image {
+  display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 156px);
+  border-radius: 8px; box-shadow: 0 18px 60px rgba(0,0,0,.35); pointer-events: auto;
+  transform-origin: center center;
+}
+.viewer figcaption {
+  max-width: min(80ch,100%); color: #e2eded; text-align: center; line-height: 1.45;
+  font-family: var(--sans); font-size: 1rem; text-wrap: pretty; pointer-events: auto;
+}
+.viewer figcaption a { color: #bbdfdb; text-underline-offset: 3px; }
+.viewer-close {
+  position: absolute; z-index: 3; right: clamp(14px,2.3vw,45px); top: clamp(12px,2.5vh,28px);
+  display: grid; place-items: center; color: white; height: 46px; width: 46px; border-radius: 50%;
+  border: 1px solid #eaffff80; cursor: pointer;
+  background: linear-gradient(145deg,#f7ffff42,#c7f0f00c 75%);
+  box-shadow: inset 0 1px 1px #ffffff80, inset 0 -1px 2px #fff3, 0 4px 12px #051b2390;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: background-color .2s, transform .25s cubic-bezier(.2,.75,.25,1);
+}
+.viewer-close .icon { width: 20px; height: 20px; }
+.viewer-close:hover { background-color: #a9dad13d; transform: scale(1.05); }
+.viewer-close:active { transform: scale(.95); }
+.viewer[open] figcaption { animation: label-in .35s .09s ease-out backwards; }
+.viewer.is-closing figcaption,.viewer.is-closing .viewer-close { opacity: 0; transition: opacity .15s; }
+@keyframes label-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media(prefers-reduced-motion:reduce) {
+  .viewer[open]::backdrop,.viewer.is-closing::backdrop,.viewer[open] figcaption { animation: none; }
+  .viewer-close { transition: none; }
+}
+@media print { .viewer { display:none !important; } }

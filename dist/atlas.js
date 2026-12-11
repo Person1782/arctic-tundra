@@ -1,47 +1,194 @@
-const mast = document.querySelector('.mast');
-const menu = mast.querySelector('.menu');
+(() => {
+  const mast = document.querySelector('.mast');
+  const menu = mast.querySelector('.menu');
+  const nav = mast.querySelector('.desktop-nav');
+  const glass = mast.querySelector('.mast-inner');
+  const links = [...mast.querySelectorAll('nav a')];
+  const progress = mast.querySelector('.reading-progress');
+  const hero = document.querySelector('.hero');
+  const main = document.querySelector('main');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const wide = matchMedia('(min-width: 721px) and (min-height: 521px)');
+  const landmarks = [...document.querySelectorAll('#overview, #chapters, .story-section, #field-map, #works-cited')];
+  const rails = [...document.querySelectorAll('[data-photo-rail]')].map(rail => {
+    const chapter = rail.closest('.story-section');
+    const frames = [...rail.querySelectorAll('[data-photo-at]')].map(figure => ({
+      figure,
+      question: document.getElementById(chapter.id + '-q' + figure.dataset.photoAt),
+      top: 0
+    }));
+    return {rail, frames, active: -1};
+  });
 
-document.addEventListener('click', event => {
-  if (menu.open && (!menu.contains(event.target) || event.target.closest('a'))) {
-    menu.open = false;
+  let stops = [];
+  let maxScroll = 1;
+  let navigationLine = 0;
+  let readingLine = 0;
+  let heroHeight = 0;
+  let glassBounds;
+  let glintX;
+  let selected;
+  let hovering;
+  let frameRequest = 0;
+  let needsMeasure = true;
+
+  function moveLens() {
+    const link = hovering || nav.querySelector('a:focus-visible') || selected;
+    if (!link || !nav.offsetWidth) return;
+    nav.style.setProperty('--lens-x', link.offsetLeft + 'px');
+    nav.style.setProperty('--lens-width', link.offsetWidth + 'px');
+    nav.classList.add('is-tracking');
   }
-});
 
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && menu.open) {
-    menu.open = false;
-    menu.querySelector('summary').focus();
+  function selectLocation(id) {
+    const current = nav.querySelector('a[href="#' + id + '"]');
+    if (current === selected) return;
+    selected = current;
+    for (const link of links) {
+      if (link.hash === '#' + id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+    moveLens();
   }
-});
 
-// The article and every anchor work without this reading-position indicator.
-const chapterNavigation = mast.querySelectorAll('nav a[href^="#"]');
-const sections = [...document.querySelectorAll('#overview, #chapters, .story-section, #field-map, #works-cited')];
-let updatePending = false;
-let currentSection;
-
-function updateNavigation() {
-  updatePending = false;
-  const threshold = mast.offsetHeight + 32;
-  let current = 'overview';
-  for (const section of sections) {
-    if (section.getBoundingClientRect().top > threshold) break;
-    current = section.classList.contains('story-section') ? 'chapters' : section.id;
+  function measure() {
+    const y = scrollY;
+    stops = landmarks.map(el => ({
+      id: el.classList.contains('story-section') ? 'chapters' : el.id,
+      top: el.getBoundingClientRect().top + y
+    }));
+    for (const {frames} of rails) {
+      for (const frame of frames) frame.top = frame.question.getBoundingClientRect().top + y;
+    }
+    maxScroll = Math.max(document.documentElement.scrollHeight - innerHeight, 1);
+    glassBounds = glass.getBoundingClientRect();
+    navigationLine = glassBounds.bottom + 32;
+    readingLine = Math.max(navigationLine, Math.min(innerHeight * 0.42, 395));
+    heroHeight = hero.offsetHeight;
+    needsMeasure = false;
+    moveLens();
   }
-  if (current === currentSection) return;
-  currentSection = current;
-  for (const link of chapterNavigation) {
-    if (link.hash === '#' + current) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
+
+  function updateRail(sequence, line) {
+    if (!sequence.rail.classList.contains('is-sequenced')) return;
+    let current = 0;
+    for (let i = 1; i < sequence.frames.length; i++) {
+      if (sequence.frames[i].top > line) break;
+      current = i;
+    }
+    if (sequence.active === current) return;
+    const focusWasInside = sequence.rail.contains(document.activeElement);
+    for (const [i, {figure}] of sequence.frames.entries()) {
+      figure.classList.toggle('is-current', i === current);
+      figure.inert = i !== current;
+      if (i === current) figure.removeAttribute('aria-hidden');
+      else figure.setAttribute('aria-hidden', 'true');
+    }
+    sequence.active = current;
+    if (focusWasInside) sequence.frames[current].figure.querySelector('a').focus({preventScroll: true});
   }
-}
 
-function scheduleUpdate() {
-  if (updatePending) return;
-  updatePending = true;
-  requestAnimationFrame(updateNavigation);
-}
+  function render() {
+    frameRequest = 0;
+    if (needsMeasure) measure();
+    if (glintX !== undefined) {
+      glass.style.setProperty('--glint-x', ((glintX - glassBounds.left) / glassBounds.width * 100).toFixed(1) + '%');
+      glintX = undefined;
+    }
+    const y = Math.max(0, scrollY);
+    mast.classList.toggle('has-scrolled', y > 36);
+    progress.style.transform = 'scaleX(' + Math.min(1, y / maxScroll) + ')';
+    if (!still.matches && y < heroHeight + innerHeight) {
+      hero.style.setProperty('--hero-drift', Math.min(26, y * 0.055).toFixed(2) + 'px');
+    }
+    let location = 'overview';
+    for (const stop of stops) {
+      if (stop.top > y + navigationLine) break;
+      location = stop.id;
+    }
+    selectLocation(location);
+    for (const sequence of rails) updateRail(sequence, y + readingLine);
+  }
 
-window.addEventListener('scroll', scheduleUpdate, { passive: true });
-window.addEventListener('resize', scheduleUpdate);
-updateNavigation();
+  function schedule() {
+    if (!frameRequest) frameRequest = requestAnimationFrame(render);
+  }
+
+  function resize() {
+    needsMeasure = true;
+    schedule();
+  }
+
+  function configureRails() {
+    for (const sequence of rails) {
+      const enabled = wide.matches && sequence.frames.length > 1;
+      sequence.rail.classList.toggle('is-sequenced', enabled);
+      sequence.active = -1;
+      if (!enabled) {
+        for (const {figure} of sequence.frames) {
+          figure.inert = false;
+          figure.removeAttribute('aria-hidden');
+          figure.classList.remove('is-current');
+        }
+      }
+    }
+    resize();
+  }
+
+  let observer;
+  function configureReveals() {
+    observer?.disconnect();
+    const enabled = !still.matches && 'IntersectionObserver' in window;
+    document.documentElement.classList.toggle('motion-ready', enabled);
+    if (!enabled) return;
+    observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('reveal-shown');
+        observer.unobserve(entry.target);
+      }
+    }, {rootMargin: '0px 0px -2% 0px'});
+    const blocks = document.querySelectorAll('.contents-list li, .story-heading, .question, .map-copy, .map-figure, .source-page > h2');
+    for (const block of blocks) {
+      if (block.classList.contains('reveal-shown')) continue;
+      if (block.getBoundingClientRect().top <= innerHeight) block.classList.add('reveal-shown');
+      else {
+        block.classList.add('reveal-pending');
+        observer.observe(block);
+      }
+    }
+  }
+
+  nav.addEventListener('pointerover', event => {
+    hovering = event.target.closest('a');
+    moveLens();
+  });
+  nav.addEventListener('pointerleave', () => { hovering = null; moveLens(); });
+  nav.addEventListener('focusin', moveLens);
+  nav.addEventListener('focusout', () => requestAnimationFrame(moveLens));
+  glass.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || still.matches) return;
+    glintX = event.clientX;
+    schedule();
+  }, {passive: true});
+
+  document.addEventListener('click', event => {
+    if (menu.open && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.open) {
+      menu.open = false;
+      menu.querySelector('summary').focus();
+    }
+  });
+  window.addEventListener('scroll', schedule, {passive: true});
+  window.addEventListener('resize', resize);
+  window.addEventListener('pageshow', resize);
+  wide.addEventListener('change', configureRails);
+  still.addEventListener('change', () => { configureReveals(); resize(); });
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(main);
+  document.fonts?.ready.then(resize);
+  configureRails();
+  configureReveals();
+  render();
+})();
