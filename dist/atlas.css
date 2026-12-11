@@ -24,7 +24,6 @@
   --dim: #466168;
   --tide: #17616b;
   --line: #beced0;
-  --clear-pane: linear-gradient(125deg, #f5fff72e, #f1fcf513 65%, #f5fffb27);
   --serif: Instrument, Georgia, serif;
   --sans: Source, "Helvetica Neue", Arial, sans-serif;
   --wrap: 1240px;
@@ -75,7 +74,7 @@ section[tabindex="-1"]:focus { outline: none; }
   margin-inline: auto;
   padding: 6px 12px 6px 20px;
   border-radius: 40px;
-  border: 1px solid #e6fcfb66;
+  border: 1px solid #e6fcfb78;
   color: #fff;
   background: linear-gradient(128deg, #536e7296 0%, #102a33bd 44%, #364e598c 100%), #172e38a8;
   box-shadow: inset 0 1px 1px #ffffff75, inset 0 -1px 1px #bcece23b, 0 8px 28px #071d2a30;
@@ -113,40 +112,9 @@ section[tabindex="-1"]:focus { outline: none; }
 /* The neutral centre preserves legibility. The curved normal field bends only
    the outer lip of the bar as the landscape passes underneath it. */
 @media screen and (min-width: 901px) {
-  .mast-inner {
-    --label-tint: #071a2094;
-    overflow: clip;
-    background: linear-gradient(120deg, #ccedea1f, #a7d3d604 46%, #ccedea19);
-    -webkit-backdrop-filter: saturate(1.1) blur(1px);
-    backdrop-filter: saturate(1.1) blur(1px);
-    box-shadow: inset 0 1px 0 #ffffff75, 0 3px 14px #06202721;
-  }
-  .mast.has-scrolled .mast-inner {
-    --label-tint: #f2faf59c;
-    color: #0a262c;
-    border-color: #f1fffb78;
-    box-shadow: inset 0 1px 0 #ffffff80, 0 3px 14px #06202721;
-  }
-  .mast-inner::before {
-    background: linear-gradient(135deg, #effffa28, #ecfff907 55%, #e0fff21a);
-  }
-  /* Local contrast behind the lettering leaves the span between the brand
-     and chapter links clear enough to see the texture of the photograph. */
-  .mast-inner > :is(.brand, .desktop-nav) { position: relative; isolation: isolate; }
-  .mast-inner > :is(.brand, .desktop-nav)::before {
-    content: ""; position: absolute; z-index: -1; inset: -20px -24px -20px -95px;
-    pointer-events: none;
-    background-color: var(--label-tint);
-    mask-image: linear-gradient(90deg, transparent, #000 95px);
-    transition: background-color .38s var(--ease);
-  }
-  .mast-inner > .brand::before {
-    inset-inline: -32px -86px;
-    mask-image: linear-gradient(90deg, #000 calc(100% - 86px), transparent);
-  }
   @supports (backdrop-filter: url("#atlas-optics")) {
     .mast-inner {
-      backdrop-filter: saturate(1.1) blur(1px) url("#atlas-optics");
+      backdrop-filter: saturate(1.25) blur(5px) url("#atlas-optics");
     }
   }
 }
@@ -210,8 +178,10 @@ section[tabindex="-1"]:focus { outline: none; }
 .hero-button {
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
   min-height: 46px; margin-top: 27px; padding: 12px 22px;
-  color: #082327; border: 1px solid #e4fffa; border-radius: 30px;
-  background: linear-gradient(150deg,#fffefb94,#eefaf08c);
+  color: #143438; border: 1px solid #e4fffa; border-radius: 30px;
+  background: linear-gradient(150deg,#fffefbc2,#e0f5eab3);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
   box-shadow: inset 0 2px 2px #fff, inset 0 -2px 4px #7bb0a78c, 0 5px 20px #09282e25;
   font-weight: 650; line-height: 1; text-decoration: none;
   transition: transform .3s var(--ease), box-shadow .3s var(--ease);
@@ -262,22 +232,6 @@ section[tabindex="-1"]:focus { outline: none; }
 .chapter-thumb { width: 45px; height: 38px; flex: none; object-fit: cover; border-radius: 8px; }
 .chapter-number { color: var(--tide); font-size: .85rem; font-weight: 670; font-variant-numeric: tabular-nums; }
 .contents-landscape { display: none; }
-/* Fade the tint out in the padding. The landscape stays sharply visible at
-   the rim, with a little more light directly behind the printed text. */
-@media screen and (min-width: 901px) {
-  .is-immersive :is(.question, .chapter-sources)::before, .contents-list::before {
-    content: "";
-    position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    border-radius: inherit; background: #f6fff982;
-    --veil-across: linear-gradient(to right, transparent, #000 var(--glass-padding), #000 calc(100% - var(--glass-padding)), transparent);
-    --veil-down: linear-gradient(to bottom, transparent, #000 var(--glass-padding), #000 calc(100% - var(--glass-padding)), transparent);
-    -webkit-mask-image: var(--veil-across), var(--veil-down);
-    mask-image: var(--veil-across), var(--veil-down);
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect;
-  }
-  .contents-list::before { display: none; }
-}
 @media screen and (min-width: 951px) {
   .contents {
     position: relative; isolation: isolate; overflow: hidden;
@@ -300,24 +254,23 @@ section[tabindex="-1"]:focus { outline: none; }
   }
   .contents h2 { color: #fff; font-size: clamp(4.8rem,7.8vw,10.4rem); text-shadow: 0 2px 12px #0a252d80; }
   .contents-list {
-    --glass-padding: clamp(13px,1.85vw,35px);
-    position: relative; isolation: isolate;
-    align-self: center; padding: var(--glass-padding);
+    align-self: center; padding: clamp(13px,1.85vw,35px);
     gap: 0 clamp(14px,2.1vw,36px); border-radius: clamp(12px,1.4vw,24px);
-    border: 1px solid #f6fffd94; background: var(--clear-pane);
-    box-shadow: inset 0 1px 0 #ffffff73, 0 12px 32px -22px #03151e75;
+    border: 1px solid #f6fffdad; background: linear-gradient(128deg,#effbf4b8,#edf7efa6);
+    -webkit-backdrop-filter: blur(7px) saturate(1.12);
+    backdrop-filter: blur(7px) saturate(1.12);
+    box-shadow: inset 0 1px 0 #ffffff85, 0 18px 70px -30px #03151e87;
   }
-  .contents-list::before { display: block; }
   .contents-list a {
     border: 0; border-top: 1px solid #bdcecb; border-radius: 0; background: none;
     padding: clamp(12px,1.1vw,23px) 0; box-shadow: none;
     gap: clamp(6px,.8vw,15px); min-height: clamp(79px,10svh,119px);
-    color: #071b1e; font-size: clamp(1rem,1.2vw,1.4rem);
+    color: #142e32; font-size: clamp(1rem,1.2vw,1.4rem);
   }
   .contents-list li:nth-child(-n+2) a { border-color: transparent; }
   .contents-list a:is(:hover,:focus-visible) { box-shadow: none; color: #085f5b; }
   .contents-list .chapter-thumb { width: clamp(34px,3.3vw,60px); height: clamp(44px,4.4vw,76px); border-radius: 4px; }
-  .contents-list .chapter-number, .contents-list a:is(:hover,:focus-visible) { color: #092a2e; }
+  .contents-list .chapter-number, .contents-list a:is(:hover,:focus-visible) { color: #103b3f; }
 }
 .contents-list a:hover, .contents-list a:focus-visible { border-color: #7ba5a7; box-shadow: inset 0 1px 0 #fff, 0 4px 12px #1e535b15; }
 .story-section { padding-block: clamp(53px,6.3vw,100px); border-top: 1px solid #cbdddc; }
@@ -539,9 +492,9 @@ footer { border-top: 1px solid var(--line); padding-block: 29px; background: #f7
 .desktop-nav.is-tracking a[aria-current],
 .desktop-nav.is-tracking a:hover { background: transparent; border-color: transparent; box-shadow: none; }
 .mast.has-scrolled .desktop-nav.is-tracking .nav-lens {
-  border-color: #81a6ab80;
-  background: linear-gradient(150deg,#ffffff40,#f3faf815 45%,#cee1de2e);
-  box-shadow: inset 0 1px 1px #ffffffa8, 0 1px 2px #2b5b601a;
+  border-color: #adc6cb99;
+  background: linear-gradient(150deg,#ffffff63,#f3faf82e 45%,#cee1de47);
+  box-shadow: inset 0 1px 1px #fff, 0 2px 3px #2b5b601a;
 }
 .mast.has-scrolled .desktop-nav.is-tracking a[aria-current],
 .mast.has-scrolled .desktop-nav.is-tracking a:hover { background: transparent; border-color: transparent; }
@@ -564,8 +517,10 @@ footer { border-top: 1px solid var(--line); padding-block: 29px; background: #f7
 .photo-zoom {
   position: absolute; right: 12px; bottom: 12px;
   display: grid; place-items: center; width: 37px; height: 37px; padding: 9px;
-  border-radius: 50%; border: 1px solid #efffffba; color: #072326;
-  background: linear-gradient(135deg,#f5fffa94,#e5f3e971);
+  border-radius: 50%; border: 1px solid #efffffba; color: #15393b;
+  background: linear-gradient(135deg,#f5fffac2,#d8ebe49e);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   box-shadow: inset 0 1px 1px white, 0 2px 8px #102e352c;
   transition: transform .32s var(--ease), background-color .32s var(--ease);
 }
@@ -687,7 +642,6 @@ footer { border-top: 1px solid var(--line); padding-block: 29px; background: #f7
 }
 @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
   .mast-inner { background: #1a3941; }
-  .mast-inner > :is(.brand, .desktop-nav)::before { display: none; }
   .mast.has-scrolled .mast-inner::before, .menu nav { background: white; }
   .contents .contents-list, .hero-button { background: #eff8f4; }
   .hero-shade { background: linear-gradient(90deg,#07232bed,#08232a77); }
