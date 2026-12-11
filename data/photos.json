@@ -1,0 +1,123 @@
+[
+  {
+    "file": "tundra.webp",
+    "width": 2300,
+    "height": 1003,
+    "credit": "Maria Berkeland / USFWS",
+    "caption": "Early June on the Arctic coastal plain, looking toward the Sadlerochit Mountains.",
+    "location": "Arctic National Wildlife Refuge, Alaska",
+    "source": "https://www.fws.gov/media/spring-tundra",
+    "license": "Public domain",
+    "licenseURL": "https://www.fws.gov/media/spring-tundra"
+  },
+  {
+    "file": "rainbow.webp",
+    "width": 1200,
+    "height": 900,
+    "credit": "Lisa Hupp / USFWS",
+    "caption": "A rainbow over the Brooks Range.",
+    "location": "Arctic National Wildlife Refuge, Alaska",
+    "source": "https://www.fws.gov/media/rainbow-and-brooks-range-alaskas-arctic-national-wildlife-refuge",
+    "license": "Public domain",
+    "licenseURL": "https://www.fws.gov/media/rainbow-and-brooks-range-alaskas-arctic-national-wildlife-refuge"
+  },
+  {
+    "file": "aerial.webp",
+    "width": 1800,
+    "height": 1201,
+    "credit": "Lisa Hupp / USFWS",
+    "caption": "Aerial view of the Arctic Refuge landscape.",
+    "location": "Arctic National Wildlife Refuge, Alaska",
+    "source": "https://www.fws.gov/media/arctic-refuge-landscape-0",
+    "license": "Public domain",
+    "licenseURL": "https://www.fws.gov/media/arctic-refuge-landscape-0"
+  },
+  {
+    "file": "caribou.webp",
+    "width": 1250,
+    "height": 834,
+    "credit": "Steve Hillebrand / USFWS",
+    "caption": "A caribou runs across the tundra.",
+    "location": "Arctic National Wildlife Refuge, Alaska",
+    "source": "https://www.fws.gov/media/galloping-caribou",
+    "license": "Public domain",
+    "licenseURL": "https://www.fws.gov/media/galloping-caribou"
+  },
+  {
+    "file": "herd.webp",
+    "width": 1250,
+    "height": 835,
+    "credit": "Alexis Bonogofsky / USFWS",
+    "caption": "Migrating caribou in the Arctic Refuge.",
+    "location": "Arctic National Wildlife Refuge, Alaska",
+    "source": "https://www.fws.gov/media/caribou-migration-arcticnwr-alexis-bonogofskyjpg",
+    "license": "Public domain",
+    "licenseURL": "https://www.fws.gov/media/caribou-migration-arcticnwr-alexis-bonogofskyjpg"
+  },
+  {
+    "file": "winter.webp",
+    "width": 1250,
+    "height": 652,
+    "credit": "USFWS",
+    "caption": "Snow covers a river and rolling tundra on the Arctic coastal plain.",
+    "location": "Arctic National Wildlife Refuge, Alaska",
+    "source": "https://www.fws.gov/media/arctic-refuge-winter-coastal-plainpng",
+    "license": "Public domain",
+    "licenseURL": "https://www.fws.gov/media/arctic-refuge-winter-coastal-plainpng"
+  },
+  {
+    "file": "sun.webp",
+    "width": 1250,
+    "height": 938,
+    "credit": "Will Wiese / USFWS",
+    "caption": "A sun dog above the snow-covered Arctic coast.",
+    "location": "Arctic National Wildlife Refuge, Alaska",
+    "source": "https://www.fws.gov/media/arctic-tundra-sundog",
+    "license": "Public domain",
+    "licenseURL": "https://www.fws.gov/media/arctic-tundra-sundog"
+  },
+  {
+    "file": "kaktovik.webp",
+    "width": 1150,
+    "height": 769,
+    "credit": "Swanson / USFWS historic slide collection",
+    "caption": "Kaktovik on Barter Island, photographed in 1950.",
+    "location": "Kaktovik, Alaska",
+    "source": "https://www.fws.gov/media/barter-island-village",
+    "license": "Public domain",
+    "licenseURL": "https://www.fws.gov/media/barter-island-village"
+  },
+  {
+    "file": "permafrost.webp",
+    "width": 1250,
+    "height": 938,
+    "credit": "Mikhail Kanevskiy / University of Alaska Fairbanks",
+    "caption": "Ice-rich permafrost exposed along the Itkillik River.",
+    "location": "Itkillik River, northern Alaska",
+    "source": "https://www.usgs.gov/media/images/alaska-permafrost",
+    "license": "Public domain",
+    "licenseURL": "https://www.usgs.gov/media/images/alaska-permafrost"
+  },
+  {
+    "file": "ice.webp",
+    "width": 1050,
+    "height": 788,
+    "credit": "Eric Regehr / USFWS",
+    "caption": "Broken sheets of sea ice in the Arctic Ocean.",
+    "location": "Arctic Ocean",
+    "source": "https://www.fws.gov/media/sea-ice-arctic",
+    "license": "Public domain",
+    "licenseURL": "https://www.fws.gov/media/sea-ice-arctic"
+  },
+  {
+    "file": "plants.webp",
+    "width": 1150,
+    "height": 1725,
+    "credit": "Steve Hillebrand / USFWS",
+    "caption": "Wetland vegetation in the Arctic Refuge.",
+    "location": "Arctic National Wildlife Refuge, Alaska",
+    "source": "https://www.fws.gov/media/wetlands-arctic-national-widlife-refuge",
+    "license": "Public domain",
+    "licenseURL": "https://www.fws.gov/media/wetlands-arctic-national-widlife-refuge"
+  }
+]

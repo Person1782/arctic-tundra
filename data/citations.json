@@ -1,0 +1,134 @@
+{
+  "https://science.nasa.gov/climate-change/what-is-climate-change/": {
+    "title": "What Is Climate Change?",
+    "container": "NASA Science",
+    "details": "21 Oct. 2024"
+  },
+  "https://www.ncei.noaa.gov/news/weather-vs-climate": {
+    "title": "What’s the Difference Between Weather and Climate?",
+    "container": "National Centers for Environmental Information",
+    "details": "National Oceanic and Atmospheric Administration, 7 Aug. 2020"
+  },
+  "https://science.nasa.gov/climate-change/faq/what-is-the-greenhouse-effect/": {
+    "title": "What Is the Greenhouse Effect?",
+    "container": "NASA Science",
+    "details": "23 Oct. 2024"
+  },
+  "https://www.europarl.europa.eu/topics/en/article/20230316STO77629/climate-change-the-greenhouse-gases-causing-global-warming": {
+    "title": "Climate Change: The Greenhouse Gases Causing Global Warming",
+    "container": "European Parliament",
+    "details": "23 Mar. 2023"
+  },
+  "https://www.epa.gov/ghgemissions/sources-greenhouse-gas-emissions": {
+    "title": "Sources of Greenhouse Gas Emissions",
+    "container": "U.S. Environmental Protection Agency",
+    "details": "9 June 2026"
+  },
+  "https://science.nasa.gov/earth/earth-observatory/world-of-change/global-temperatures/": {
+    "title": "World of Change: Global Temperatures",
+    "container": "NASA Science",
+    "details": "15 Jan. 2026"
+  },
+  "https://www.climate.gov/news-features/understanding-climate/climate-change-atmospheric-carbon-dioxide": {
+    "author": "Lindsey, Rebecca",
+    "title": "Climate Change: Atmospheric Carbon Dioxide",
+    "container": "NOAA Climate.gov",
+    "details": "21 May 2025"
+  },
+  "https://science.nasa.gov/climate-change/evidence/": {
+    "title": "Evidence",
+    "container": "NASA Science",
+    "details": "1 Oct. 2026"
+  },
+  "https://www.ipcc.ch/report/ar6/wg1/downloads/faqs/IPCC_AR6_WGI_FAQ_Chapter_03.pdf": {
+    "author": "Eyring, Veronika, et al.",
+    "title": "FAQ 3.1: How Do We Know Humans Are Responsible for Climate Change?",
+    "container": "Climate Change 2021: The Physical Science Basis",
+    "details": "Cambridge University Press, 2021, pp. 515–16"
+  },
+  "https://en.wikipedia.org/wiki/Representative_Concentration_Pathway": {
+    "title": "Representative Concentration Pathway",
+    "container": "Wikipedia",
+    "details": "Wikimedia Foundation, 17 Aug. 2026"
+  },
+  "https://www.ipcc.ch/report/ar6/wg1/": {
+    "author": "Intergovernmental Panel on Climate Change",
+    "title": "Climate Change 2021: The Physical Science Basis",
+    "details": "Cambridge University Press, 2021",
+    "url": "https://doi.org/10.1017/9781009157896"
+  },
+  "https://www.ipcc.ch/report/ar6/wg2/chapter/ccp6/": {
+    "author": "Constable, Andrew J., et al.",
+    "title": "Cross-Chapter Paper 6: Polar Regions",
+    "container": "Climate Change 2022: Impacts, Adaptation and Vulnerability",
+    "details": "Cambridge University Press, 2022, pp. 2319–68",
+    "url": "https://www.ipcc.ch/report/ar6/wg2/downloads/report/IPCC_AR6_WGII_CCP6.pdf"
+  },
+  "https://arctic.noaa.gov/report-card/report-card-2024/migratory-tundra-caribou-in-a-warmer-climate/": {
+    "author": "Gunn, Anne, et al.",
+    "title": "Migratory Tundra Caribou in a Warmer Climate",
+    "container": "Arctic Report Card 2024",
+    "details": "National Oceanic and Atmospheric Administration, 2024"
+  },
+  "https://doi.org/10.1080/17518369.2017.1319109": {
+    "author": "Elmhagen, Bodil, et al.",
+    "title": "Homage to Hersteinsson and Macdonald: Climate Warming and Resource Subsidies Cause Red Fox Range Expansion and Arctic Fox Decline",
+    "container": "Polar Research",
+    "details": "vol. 36, suppl. 1, 2017, article 3"
+  },
+  "https://doi.org/10.1098/rspb.2023.2361": {
+    "author": "Gauthier, Gilles, et al.",
+    "title": "Taking the Beat of the Arctic: Are Lemming Population Cycles Changing Due to Winter Climate?",
+    "container": "Proceedings of the Royal Society B: Biological Sciences",
+    "details": "vol. 291, no. 2016, 14 Feb. 2024, article 20232361",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10865006/"
+  },
+  "https://www.iucnredlist.org/": {
+    "title": "The IUCN Red List of Threatened Species",
+    "details": "International Union for Conservation of Nature"
+  },
+  "http://education.nationalgeographic.org/resource/tundra-biome/": {
+    "author": "National Geographic Society",
+    "title": "Tundra Biome",
+    "container": "National Geographic Education",
+    "details": "15 Sept. 2026",
+    "url": "https://education.nationalgeographic.org/resource/tundra-biome/"
+  },
+  "https://www.arcticwwf.org/the-circle/stories/everything-is-at-risk-rapidly-changing-climate-threatens-arctic-ecosystems-food-supplies-infrastructure-transportation-and-livelihoods/": {
+    "author": "Pawlak, Janet",
+    "title": "Everything Is at Risk: Rapidly Changing Climate Threatens Arctic Ecosystems, Food Supplies, Infrastructure, Transportation and Livelihoods",
+    "container": "The Circle",
+    "details": "no. 3, WWF Arctic Programme, Sept. 2021, pp. 26–29"
+  },
+  "https://www.sciencedirect.com/science/article/pii/S1873965225000404": {
+    "author": "Cordier, Mateo, et al.",
+    "title": "Uncovering the Economic Impact of Thawing Arctic Permafrost: Exploring GDP Production in a Changing Landscape",
+    "container": "Polar Science",
+    "details": "vol. 44, June 2025, article 101203",
+    "url": "https://epic.awi.de/id/eprint/60626/"
+  },
+  "https://indigenousclimatehub.ca/2024/07/arctic-resilience-inuit-communities-at-the-forefront-of-climate-change-adaptation/": {
+    "title": "Arctic Resilience: Inuit Communities at the Forefront of Climate Change Adaptation",
+    "container": "Indigenous Climate Hub",
+    "details": "1 July 2024"
+  },
+  "https://www.epa.gov/climateleadership/ghg-reduction-programs-strategies": {
+    "title": "GHG Reduction Programs & Strategies",
+    "container": "U.S. Environmental Protection Agency",
+    "details": "14 Jan. 2026"
+  },
+  "https://www.worldwildlife.org/places/arctic/": {
+    "title": "Arctic",
+    "container": "World Wildlife Fund"
+  },
+  "https://permafrost.woodwellclimate.org/adaptation-strategies/": {
+    "title": "Adaptation Strategies",
+    "container": "Permafrost Pathways"
+  },
+  "https://education.nationalgeographic.org/resource/tundra-threats-explained/": {
+    "author": "Nunez, Christina",
+    "title": "Tundra Threats",
+    "container": "National Geographic Education",
+    "details": "15 Sept. 2026"
+  }
+}
