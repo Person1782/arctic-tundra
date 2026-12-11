@@ -2,8 +2,6 @@
 
 A single scrolling website for the Period 6 climate change project by Rishab Manas, Harit Kenia, Reyansh Singh, and Siddharth Velayutham. The page contains all eight research sections, both feedback-loop diagrams, the Alaska field map, and the Works Cited.
 
-[Open the website](https://arctic-tundra-research-atlas.hcl-sandbox-2667.chatgpt.site)
-
 Scroll down from the cover to separate the three photographic prints and bring the caribou into full view. In the research chapters, photos bank in beside the text and settle across the desktop viewport. Scroll back to reverse their paths. Drag sideways in the field gallery, select a thumbnail, or use the arrow keys while the gallery has focus.
 
 ## Open offline
