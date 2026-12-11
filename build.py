@@ -133,12 +133,16 @@ def field_map():
       </div></section>'''
 
 
+def chapter_title(section):
+    return section.get('heading', section['title'])
+
+
 def contents():
     links = []
     for section in sections:
         number = section['number']
         links.append(f'''<li><a href="#chapter-{number}">{img(chapter_photos[number-1], cls='chapter-thumb')}<span class="chapter-number">{number:02}</span>
-          <span>{escape(section['title'])}</span></a></li>''')
+          <span>{escape(chapter_title(section))}</span></a></li>''')
     return f'''<nav class="contents wrapper" id="chapters" tabindex="-1" aria-labelledby="contents-title">
       <div class="contents-landscape" aria-hidden="true"></div>
       <h2 id="contents-title">Contents</h2><ol class="contents-list">{''.join(links)}</ol></nav>'''
@@ -238,12 +242,13 @@ def question(s, q, index):
     else:
         content = ''.join(f'<p>{escape(p)}</p>' for p in paragraphs)
     linked = q['sources'] or [research['sources'][i] for i in question_source_indices.get((number, index), [])]
-    return f'<section class="question" id="chapter-{number}-q{index}"><h3>{escape(q["question"])}</h3>{content}{refs(linked)}</section>'
+    heading = q.get('heading', q['question'])
+    return f'<section class="question" id="chapter-{number}-q{index}"><h3>{escape(heading)}</h3>{content}{refs(linked)}</section>'
 
 
 def chapter(s):
     n = s['number']
-    title = escape(s['title'])
+    title = escape(chapter_title(s))
     frames = [(1, chapter_photos[n-1]), *chapter_sequences.get(n, [])]
     rail = ''.join(field_photo(file, 'story-photo', first_question) for first_question, file in frames)
     source_urls = [research['sources'][idx] for idx in section_source_indices.get(n, [])]
@@ -322,7 +327,7 @@ if __name__ == '__main__':
         n = section['number']
         anchor = f'#chapter-{n}'
         questions = {f'#q{i}': f'{anchor}-q{i}' for i in range(1, len(section['entries']) + 1)}
-        write(f'chapter-{n}.html', old_link(anchor, section['title'], questions))
+        write(f'chapter-{n}.html', old_link(anchor, chapter_title(section), questions))
     sources = [f'#ref-{i}' for i in range(1, len(research['sources']) + 1)]
     sources += ['#research-sources', '#visual-sources', '#photo-credits']
     write('sources.html', old_link('#works-cited', 'Works cited', {s: s for s in sources}))

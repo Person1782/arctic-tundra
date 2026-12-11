@@ -112,7 +112,9 @@
     padding: 10px 14px;
     border-radius: 13px;
     border: 1px solid #e0f3ef69;
-    background: #09252be8;
+    background: #09252ba8;
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
     color: #fff;
     font-size: clamp(.97rem, 1.04vw, 1.18rem);
     line-height: 1.32;
@@ -120,7 +122,7 @@
   }
   .is-immersive .story-photo figcaption span { display: block; }
   .is-immersive .story-photo figcaption a {
-    color: #c9ebe4;
+    color: #edfff9;
     font-size: .92em;
     text-underline-offset: 2px;
   }
@@ -221,10 +223,12 @@
     position: relative;
     pointer-events: auto;
     padding: clamp(26px, 2.7vw, 52px);
-    border: 1px solid #ecfffae0;
+    border: 1px solid #ecfffab0;
     border-radius: clamp(17px, 1.55vw, 28px);
-    background: linear-gradient(128deg, #fcfffbfa, #edf5f0f4 65%, #e6f0ecf5);
-    box-shadow: inset 0 1.5px 0 #fff, inset 0 -1px 1px #a3c8c199, 0 10px 38px -14px #03192170;
+    background: linear-gradient(128deg, #f4fcf7bd, #f0f9f3a8 60%, #edf8f1a6);
+    -webkit-backdrop-filter: blur(6px) saturate(1.12);
+    backdrop-filter: blur(6px) saturate(1.12);
+    box-shadow: inset 0 1px 0 #ffffffab, inset 0 -1px 1px #cbefe669, 0 10px 38px -14px #03192160;
   }
   .is-immersive .question h3 {
     color: #112d30;
@@ -233,6 +237,7 @@
     margin-bottom: 15px;
   }
   .is-immersive .question :is(p, ul) {
+    color: #122e34;
     font-size: clamp(1.12rem, 1.33vw, 1.4rem);
     line-height: 1.57;
   }
@@ -241,8 +246,13 @@
     line-height: 1.5;
   }
   .is-immersive .references-inline {
+    color: #123a40;
     margin-top: 16px;
     font-size: clamp(.99rem, 1.08vw, 1.15rem);
   }
   .is-immersive .chapter-sources .references-inline { margin-top: 0; }
+  @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+    .is-immersive :is(.question, .chapter-sources) { background: #f1f8f4; }
+    .is-immersive .story-photo figcaption { background: #09252b; }
+  }
 }

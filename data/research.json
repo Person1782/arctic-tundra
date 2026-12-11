@@ -6,6 +6,7 @@
       "entries": [
         {
           "question": "What is climate change? (Cite your source!)",
+          "heading": "What is climate change?",
           "answer": [
             "Long term shifts in Earth’s typical weather patterns."
           ],
@@ -100,9 +101,11 @@
     {
       "number": 3,
       "title": "Climate Change and Your Biome",
+      "heading": "Climate Change and the Arctic Tundra",
       "entries": [
         {
           "question": "What are the defining characteristics of your biome?",
+          "heading": "What are the defining characteristics of the Arctic tundra?",
           "answer": [
             "The Arctic tundra is a treeless, polar biome with mainly permafrost, which is a layer of soil and organic matter that remain frozen all year beneath the thin thawing surface layer. The high latitudes due to location create a continuous summer daylight during summer time and a continuous winter darkness during winter time. There is not much vegetation due to the permafrost and freezing conditions as only a few things like lichens, mosses, grasses, and shrubs grow."
           ],
@@ -110,6 +113,7 @@
         },
         {
           "question": "What are its typical temperature and precipitation patterns?",
+          "heading": "What are the Arctic tundra’s typical temperature and precipitation patterns?",
           "answer": [
             "The Arctic tundra experiences long, grueling winters with an average temperature of -30 degrees fahrenheit and only a small 6-10 week summer which ranges from 37 to 54 degrees fahrenheit. It is just like a desert but freezing, as it only receives 6-10 inches of precipitation each year, which mostly is snow. With less precipitation with the permafrost on top it leaves a soggy ground during summer."
           ],
@@ -117,6 +121,7 @@
         },
         {
           "question": "How is climate change altering its environmental conditions?",
+          "heading": "How is climate change altering the Arctic tundra’s environmental conditions?",
           "answer": [
             "Climate change is altering its environmental conditions as it is warming at more than twice the average rate, this process is called Arctic amplification, this shortens the freezing periods. In turn it allows longer summers with taller shrubs spreading across the tundra. Additionally, due to this more winter precipitation falls as rain rather than as snow, which forms ice layers over the landscape rather than snow cover."
           ],
@@ -124,6 +129,7 @@
         },
         {
           "question": "What are the biggest climate-related threats facing this biome?",
+          "heading": "What are the biggest climate-related threats facing the Arctic tundra?",
           "answer": [
             "The biggest climate change related threats that are facing this biome is the permafrost thaw, this exposes billions of tons of ancient organic matter which then turns the tundra into a major greenhouse gas source. The drier summers and more shrubs also mean larger tundra wildfires that burn the peat layers and speed up thawing. At the same time the disappearing sea ice due to global warming leaves coastlines vulnerable to storm erosion."
           ],
@@ -131,6 +137,7 @@
         },
         {
           "question": "Which organisms are particularly vulnerable to these changes?",
+          "heading": "Which organisms are particularly vulnerable to climate change in the Arctic tundra?",
           "answer": [
             "The organisms that are particularly vulnerable to these changes are mainly the caribou and reindeer due to their food sources being cut off. THe Lemmings also rely on the landscape as shelter and that is slowly fading, in turn starving their predators which are snowy owls and arctic foxes."
           ],
@@ -165,6 +172,7 @@
         },
         {
           "question": "Identify and explain at least TWO feedback loops relevant to your biome. Include a labeled diagram illustrating how each feedback loop works.",
+          "heading": "Which feedback loops are relevant to the Arctic tundra?",
           "answer": [
             "Loop 1: The Ice-Snow Albedo Feedback (positive), albedo means having high reflectivity so the sunlight bounces off and the warming melts snow and exposes dark solid, water, and shrubs, which warms theArctic faster.",
             "Loop 2: The permafrost Carbon Feedback (positive) Frozen permafrost keeps away ancient organic matter, as warming thaws the ground the dead matter is released and releases carbon dioxide and methane which traps more heat and more permafrost thawing."
@@ -179,6 +187,7 @@
       "entries": [
         {
           "question": "What are Representative Concentration Pathways (RCPs) OR Shared Socioeconomic Pathways (SSPs)?",
+          "heading": "What are Representative Concentration Pathways (RCPs)?",
           "answer": [
             "Representative Concentration Pathways are climate change scenarios used to project future levels of greenhouse gases in the atmosphere and how much extra heat they trap by the year 2100."
           ],
@@ -193,6 +202,7 @@
         },
         {
           "question": "Compare at least TWO different climate scenarios and explain how the future of your biome might differ under each scenario.",
+          "heading": "How might the future of the Arctic tundra differ under each climate scenario?",
           "answer": [],
           "sources": [],
           "scenarios": [
@@ -220,6 +230,7 @@
         },
         {
           "question": "How might these changes affect the biome by 2050 or 2100?",
+          "heading": "How might climate change affect the Arctic tundra by 2050 or 2100?",
           "answer": [
             "For 2050, across all scenarios, the Arctic Ocean is projected to become practically ice free (less than 1 million km^2) in September at least once before 2050. Warmer summers and longer growing seasons drive widespread \"tundra greening,\" with IPCC models projecting over a 50% reduction in traditional open tundra area in some regions by mid-century as woody shrubs expand."
           ],
@@ -240,6 +251,7 @@
         },
         {
           "question": "Identify and investigate at least ONE organism that is affected by climate change within your chosen biome.",
+          "heading": "How are migratory tundra caribou affected by climate change?",
           "answer": [
             "Migratory tundra caribou are heavily affected by winter rain-on-snow events that form thick ice crusts over the ground lichens they dig through to get their food, leading to starvation and death."
           ],
@@ -247,6 +259,7 @@
         },
         {
           "question": "Are other organisms migrating to new locations?",
+          "heading": "Are other organisms migrating into the Arctic tundra?",
           "answer": [
             "Yes, sub arctic animals like the red foxes, North American beaver, and southern parasites expand northward."
           ],
@@ -283,6 +296,7 @@
       "entries": [
         {
           "question": "Which communities or populations live in or near your biome?",
+          "heading": "Which communities or populations live in or near the Arctic tundra?",
           "answer": [
             "Human populations, mammals(squirrels, caribou), foxes, wolves, polar bears, owls, shrubs, grasses, etc."
           ],
@@ -290,6 +304,7 @@
         },
         {
           "question": "How does climate change affect their livelihoods and daily lives?",
+          "heading": "How does climate change affect livelihoods and daily lives in the Arctic tundra?",
           "answer": [
             "The soil is permafrost and has low amounts of nutrients so only shrubs and grass grow. The cold makes it so that animals have lots of fur and fat to store energy. They also hibernate and migrate for better living conditions"
           ],
@@ -304,6 +319,7 @@
         },
         {
           "question": "What are the potential economic consequences?",
+          "heading": "What are the potential economic consequences of climate change in the Arctic tundra?",
           "answer": [
             "Thawing ground can lose its strength and lead to sinking buildings, roads and pipelines can be damaged, and trade routes can be shut down"
           ],
@@ -337,6 +353,7 @@
         },
         {
           "question": "What conservation efforts are helping protect your biome?",
+          "heading": "What conservation efforts are helping protect the Arctic tundra?",
           "answer": [
             "Preventing oil and gas drilling, expanding renewable energy, enforcing fishing boundaries, creating conservation areas, etc."
           ],
@@ -351,6 +368,7 @@
         },
         {
           "question": "Based on your research, what is the future outlook for your biome?",
+          "heading": "What is the future outlook for the Arctic tundra?",
           "answer": [
             "Global warming will thaw permafrost and ice leading to damage to buildings, roads, and pipes. Trade routes become more dangerous due to melting ice. Weather can affect food sources and destroy native populations."
           ],

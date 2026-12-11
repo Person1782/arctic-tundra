@@ -119,9 +119,9 @@
   border-radius: 20px;
   border: 1px solid #ffffff9e;
   box-shadow: inset 0 1px 1px #ffffff75, 0 2px 8px #10222624;
-  background: #142e30d1;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: #102b30a8;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   font: 600 .94rem/1.2 var(--sans);
   letter-spacing: .008em;
 }
