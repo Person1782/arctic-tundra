@@ -1,0 +1,121 @@
+/* Native horizontal contact sheet is the fallback; enhancement unfolds the photos in depth. */
+.field-carousel {
+  --orbit-width: clamp(290px, 49vw, 780px);
+  position: relative; isolation: isolate; overflow: clip;
+  margin: 0; padding: clamp(38px, 5vw, 77px) 0 clamp(34px, 4.5vw, 64px);
+  color: #edf8f6;
+  background: radial-gradient(ellipse at 50% 39%, #345254 0%, #132f36 38%, #0b242c 67%, #091d25 100%);
+}
+.field-carousel [hidden] { display: none !important; }
+.orbit-head, .orbit-foot {
+  width: min(calc(100% - var(--pad) * 2), var(--wrap)); margin-inline: auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+}
+.orbit-head h2 {
+  margin: 0; color: #f0f4ee; font: 400 clamp(3.35rem, 5.6vw, 6.4rem)/.98 var(--serif);
+  letter-spacing: -.035em;
+}
+.orbit-head h2 em { color: #b2e9df; }
+.orbit-paddles { display: flex; gap: 9px; align-items: center; }
+.orbit-hint { margin-inline-end: 8px; color: #bfd9d5; font-size: .94rem; }
+.orbit-paddles button {
+  display: grid; place-items: center; height: 46px; width: 46px; border-radius: 50%;
+  border: 1px solid #dcfffe61; color: #e7f8f7; cursor: pointer;
+  background: linear-gradient(145deg, #b9e4e42e, #64909b17 70%, #76b1b62b);
+  box-shadow: inset 0 1px 1.5px #dbfffe7a, 0 3px 8px #06101745;
+  transition: transform .23s ease, background-color .23s ease;
+}
+.orbit-paddles button span {
+  display: block; font: 300 37px/.65 var(--sans); transform: translateY(-2px);
+}
+.orbit-paddles button:hover { background-color: #bcece627; transform: translateY(-2px); }
+.orbit-paddles button:active { transform: scale(.93); }
+.orbit-stage {
+  position: relative; overflow-x: auto; scroll-snap-type: x proximity;
+  margin-block: clamp(12px, 2vw, 27px);
+  scrollbar-color: #709998 #163037;
+}
+.orbit-stage:focus-visible { outline: 2px solid #a4e3d8; outline-offset: -3px; }
+.orbit-room { display: flex; padding: 3px var(--pad) 13px; gap: 22px; }
+.orbit-slot { min-width: 0; flex: 0 0 var(--orbit-width); scroll-snap-align: center; }
+.orbit-card { margin: 0; min-width: 0; }
+.orbit-open {
+  position: relative; isolation: isolate; display: block; overflow: hidden;
+  height: auto; aspect-ratio: 1.73;
+  border-radius: clamp(12px, 1.25vw, 22px); border: 1px solid #ddfafa94;
+  background: #365154; color: inherit; cursor: zoom-in;
+}
+.orbit-open > img { display: block; height: 100%; width: 100%; object-fit: cover; pointer-events: none; user-select: none; }
+.orbit-open:focus-visible { outline: 3px solid #b9ffeb; outline-offset: -5px; }
+.orbit-card figcaption { margin: 9px 0 4px; }
+.orbit-card figcaption a, .orbit-caption a { color: #b3d4cf; }
+.orbit-coating {
+  position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(112deg,#d0f8fa30,transparent 19%,transparent 55%,#08212b96);
+  box-shadow: inset 0 2px 1px #fff9, inset 1px 0 2px #e7fffd8c, inset -1px -1px 1px #c7f8f06b;
+}
+.field-carousel.is-ready .orbit-stage {
+  height: calc(var(--orbit-width) / 1.73 + clamp(47px, 5.3vw, 92px));
+  overflow: hidden; scroll-snap-type: none; touch-action: pan-y;
+  margin-block: clamp(7px, .9vw, 22px) 7px; user-select: none; cursor: grab;
+}
+.field-carousel.is-dragging .orbit-stage, .field-carousel.is-dragging .orbit-open { cursor: grabbing; }
+.field-carousel.is-ready .orbit-stage::before {
+  content: ''; position: absolute; inset: 75% 12% -4%; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 52%, #55b8b224 0%, #92dfcd10 38%, transparent 69%);
+}
+.field-carousel.is-ready .orbit-room {
+  display: block; position: absolute; inset: 0; padding: 0; pointer-events: none;
+}
+/* Independent 2D stacking contexts share a projection point. This keeps hit
+   testing identical to the visible face order where two cards overlap. */
+.field-carousel.is-ready .orbit-slot {
+  position: absolute; inset: 0; pointer-events: none;
+  perspective: clamp(980px, 101vw, 1680px); perspective-origin: 50% 45%;
+}
+.field-carousel.is-ready .orbit-card {
+  position: absolute; width: var(--orbit-width); left: 50%; top: 50%;
+  aspect-ratio: 1.73; backface-visibility: hidden;
+}
+.field-carousel.is-ready .orbit-open {
+  height: 100%; box-shadow: 0 14px 34px -9px #05171d82, inset 0 1px 1px #f0fffdb3;
+}
+.field-carousel.is-ready .orbit-card figcaption { display: none; }
+.field-carousel.is-ready .orbit-card[aria-hidden='true'] .orbit-open { cursor: pointer; }
+.field-carousel.is-moving .orbit-card { will-change: transform, opacity; }
+.orbit-foot { min-height: 72px; padding-top: 14px; border-top: 1px solid #bfefe333; }
+.orbit-info { display: flex; align-items: center; gap: clamp(16px, 2.2vw, 36px); min-width: 0; }
+.orbit-count {
+  flex: none; font: 550 .97rem/1.4 var(--sans); letter-spacing: .08em; font-variant-numeric: tabular-nums; color: #ecfbfa;
+}
+.orbit-count span { color: #a1bcb9; }
+.orbit-caption { display: grid; gap: 2px; font-size: 1.12rem; line-height: 1.31; }
+.orbit-caption a { justify-self: start; font: 450 .89rem/1.4 var(--sans); text-underline-offset: 3px; }
+.orbit-selectors { flex: none; display: flex; align-items: center; }
+.orbit-selectors button {
+  display: grid; place-items: center; background: transparent; border: none; cursor: pointer;
+  height: 42px; min-width: 22px; padding: 0 2px;
+}
+.orbit-selectors button span {
+  height: 5px; width: 5px; border-radius: 5px; background: #8ca8a7;
+  transition: width .24s ease, background-color .24s ease;
+}
+.orbit-selectors button[aria-current='true'] span { width: 20px; background: #bcefe3; }
+.field-carousel button:focus-visible { outline: 2px solid #b9ffeb; outline-offset: 2px; }
+@media (max-width: 650px) {
+  .field-carousel { --orbit-width: min(68vw, 410px); }
+  .orbit-head h2 { font-size: 3.15rem; }
+  .orbit-paddles button { height: 40px; width: 40px; }
+  .orbit-hint { display: none; }
+  .orbit-foot { flex-wrap: wrap; gap: 8px 16px; align-items: start; }
+  .orbit-caption { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field-carousel button, .orbit-selectors button span { transition: none; }
+}
+@media print {
+  .field-carousel { background: none; color: black; padding: 12pt 0; }
+  .orbit-head h2,.orbit-head h2 em { color: black; }
+  .field-carousel .orbit-paddles,.field-carousel .orbit-stage,.field-carousel .orbit-foot { display: none; }
+  .field-carousel { display: none; }
+}

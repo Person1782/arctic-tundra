@@ -11,16 +11,26 @@
 
   // The thumbnail may crop its photograph. Scale uniformly and animate that crop
   // away so shapes keep their proportions on the journey into the enlarged view.
-  function thumbnailFrame(small, large) {
+  function flightFrames(small, large, isPhoto) {
     const scale = Math.max(small.width / large.width, small.height / large.height);
     const dx = small.left + small.width / 2 - large.left - large.width / 2;
     const dy = small.top + small.height / 2 - large.top - large.height / 2;
     const cropX = Math.max(0, (large.width - small.width / scale) / 2);
     const cropY = Math.max(0, (large.height - small.height / scale) / 2);
-    return {
-      transform: 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + scale + ')',
-      clipPath: 'inset(' + cropY + 'px ' + cropX + 'px round 10px)'
-    };
+    const yaw = dx < 0 ? -11 : 11;
+    // Give a photograph a shallow arc before it settles square to the viewer.
+    // Coordinate diagrams and maps stay square through the same enlargement.
+    return [0, .45, 1].map(t => {
+      const remaining = 1 - t;
+      const lift = isPhoto && t === .45 ? 1 : 0;
+      return {
+        offset: t,
+        transform: 'perspective(1400px) translate3d(' + dx * remaining + 'px,' +
+          (dy * remaining - 16 * lift) + 'px,' + 29 * lift + 'px) rotateY(' +
+          yaw * lift + 'deg) rotateX(' + 3 * lift + 'deg) scale(' + (scale * remaining + t) + ')',
+        clipPath: 'inset(' + cropY * remaining + 'px ' + cropX * remaining + 'px round 8px)'
+      };
+    });
   }
 
   function transition(out) {
@@ -30,10 +40,11 @@
     const small = opener.querySelector('img').getBoundingClientRect();
     const large = photo.getBoundingClientRect();
     if (!small.width || !small.height || !large.width || !large.height) return;
-    const starts = thumbnailFrame(small, large);
-    const ends = {transform: 'translate3d(0,0,0) scale(1)', clipPath: 'inset(0px 0px round 8px)'};
-    animation = photo.animate(out ? [ends, starts] : [starts, ends], {
-      duration: out ? 260 : 460,
+    const isPhoto = !opener.closest('.map-figure, .diagram');
+    let frames = flightFrames(small, large, isPhoto);
+    if (out) frames = frames.reverse().map(frame => ({...frame, offset: 1 - frame.offset}));
+    animation = photo.animate(frames, {
+      duration: out ? 300 : 520,
       easing: out ? 'cubic-bezier(.48,0,.68,.35)' : 'cubic-bezier(.16,.80,.21,1)',
       fill: 'both'
     });

@@ -9,7 +9,7 @@
   const main = document.querySelector('main');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const wide = matchMedia('(min-width: 721px) and (min-height: 521px)');
-  const landmarks = [...document.querySelectorAll('#overview, #chapters, .story-section, #field-map, #works-cited')];
+  const landmarks = [...document.querySelectorAll('#overview, #field-gallery, #chapters, .story-section, #field-map, #works-cited')];
   const rails = [...document.querySelectorAll('[data-photo-rail]')].map(rail => {
     const chapter = rail.closest('.story-section');
     const frames = [...rail.querySelectorAll('[data-photo-at]')].map(figure => ({
@@ -84,6 +84,9 @@
       if (i === current) figure.removeAttribute('aria-hidden');
       else figure.setAttribute('aria-hidden', 'true');
     }
+    sequence.rail.dispatchEvent(new CustomEvent('atlas:railchange', {
+      detail: {previous: sequence.active, current}
+    }));
     sequence.active = current;
     if (focusWasInside) sequence.frames[current].figure.querySelector('a').focus({preventScroll: true});
   }

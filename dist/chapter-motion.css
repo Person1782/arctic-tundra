@@ -1,0 +1,90 @@
+/* Only the photographic plates move. The research, links and captions retain
+   their own plane so they remain easy to follow during a change of image. */
+@media screen and (min-width: 901px) and (min-height: 521px) and (prefers-reduced-motion: no-preference) {
+  .photo-rail.has-depth.is-sequenced {
+    padding-inline: 11px;
+  }
+  .photo-rail.has-depth.is-sequenced > .story-photo {
+    z-index: var(--plate-order, 1);
+    opacity: 1;
+    transform: none;
+    perspective: 1050px;
+    perspective-origin: 50% 41%;
+    transition: none;
+  }
+  .photo-rail.has-depth.is-sequenced .photo-trigger {
+    background: #d4e0dc;
+    border: 1px solid #f8ffffe3;
+    transform: var(--plate-rest, none);
+    transform-origin: 50% 44%;
+    backface-visibility: hidden;
+    box-shadow: 0 2px 4px #0e2a3621, 0 11px 22px -13px #102f3a85;
+  }
+  .photo-rail.has-depth.is-sequenced .photo-trigger::after {
+    position: absolute;
+    content: "";
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px #f0ffff52;
+    background: linear-gradient(118deg, #d8fff933, #253e4b18 32%, #102e4145);
+    opacity: 1;
+    transition: opacity .36s ease;
+    pointer-events: none;
+  }
+  .photo-rail.has-depth.is-sequenced .is-current .photo-trigger::after { opacity: .1; }
+  .photo-rail.has-depth.is-sequenced .story-photo:not(.is-current) :is(.photo-zoom, figcaption) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .photo-rail.has-depth.is-sequenced figcaption {
+    position: relative;
+    margin-top: 15px;
+    transition: opacity .18s ease;
+  }
+  .photo-rail.has-depth.is-sequenced .is-current figcaption {
+    opacity: 1;
+    transition: opacity .29s .12s ease-out;
+  }
+
+  .panorama.has-depth .photo-trigger {
+    background: linear-gradient(135deg, #10262e, #27474c 56%, #102329);
+    cursor: zoom-in;
+  }
+  .panorama.has-depth .pano-camera {
+    perspective: 1150px;
+    clip-path: inset(var(--pano-matte-y, 0%) var(--pano-matte-x, 0%) round var(--pano-radius, 0px));
+  }
+  .panorama.has-depth .pano-camera img {
+    transform: translate3d(var(--pano-x, 0%), var(--pano-y, 0%), 0)
+               rotateY(var(--pano-yaw, 0deg)) scale(var(--pano-scale, 1.13));
+    transform-origin: center;
+    transition: none;
+  }
+  /* A native view timeline lets the compositor sample as fast as the monitor.
+     The JavaScript fallback writes the same camera pose on scroll. */
+  @supports ((view-timeline-name: --panorama-visit) and (animation-range: cover 0% cover 100%)) {
+    .panorama.has-depth { view-timeline-name: --panorama-visit; }
+    .panorama.has-depth .pano-camera,
+    .panorama.has-depth .pano-camera img {
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --panorama-visit;
+      animation-range: cover 0% cover 100%;
+    }
+    .panorama.has-depth .pano-camera { animation-name: panorama-aperture; }
+    .panorama.has-depth .pano-camera img { animation-name: panorama-camera; }
+  }
+}
+.pano-camera { display: block; width: 100%; height: 100%; overflow: hidden; }
+@keyframes panorama-aperture {
+  0%   { clip-path: inset(7% 7% round 32px); }
+  36%, 65% { clip-path: inset(0% 0% round 0); }
+  100% { clip-path: inset(7% 7% round 32px); }
+}
+@keyframes panorama-camera {
+  0%   { transform: translate3d(-2%, -7%, 0) rotateY(-4deg) scale(1.23); }
+  50%  { transform: translate3d(0%, 0%, 0) rotateY(0deg) scale(1.13); }
+  100% { transform: translate3d(2%, 7%, 0) rotateY(4deg) scale(1.23); }
+}
+@media print { .pano-camera { overflow: visible; } }

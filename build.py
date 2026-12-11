@@ -2,6 +2,7 @@
 from html import escape
 import json
 from pathlib import Path
+from carousel import render_carousel
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / 'dist'
@@ -41,6 +42,7 @@ icons = {
     'menu': '<path d="M3 7h18M3 12h18M3 17h18"/>',
     'expand': '<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>',
     'close': '<path d="m6 6 12 12M18 6 6 18"/>',
+    'gallery': '<path d="M5 6 2.7 7.5l3.8 11.9 3.1-.9M9 3.8 5.7 5l3.2 12 2.4-.6"/><rect x="10.2" y="5.3" width="10.7" height="13.5" rx="1.8"/><path d="m11 15 3.3-3.7 2.1 2.1 1.4-1.6 2.5 3"/>',
 }
 
 
@@ -59,7 +61,7 @@ def brand():
 
 
 def header():
-    destinations = [('overview', 'Overview'), ('chapters', 'Research'),
+    destinations = [('overview', 'Overview'), ('field-gallery', 'Field gallery'), ('chapters', 'Research'),
                     ('field-map', 'Field map'), ('works-cited', 'Works cited')]
     links = ''.join(f'<a href="#{anchor}">{label}</a>' for anchor, label in destinations)
     return f'''<a class="skip" href="#main">Skip to content</a>
@@ -82,7 +84,9 @@ def page(title, main):
     <meta name="theme-color" content="#102c34"><link rel="icon" href="media/atlas-icon.svg" type="image/svg+xml">
     <link rel="preload" href="media/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="viewer.css">
-    <script src="atlas.js" defer></script><script src="viewer.js" defer></script></head><body>
+    <link rel="stylesheet" href="cover.css"><link rel="stylesheet" href="carousel.css"><link rel="stylesheet" href="chapter-motion.css">
+    <script src="chapter-motion.js" defer></script><script src="atlas.js" defer></script>
+    <script src="cover.js" defer></script><script src="carousel.js" defer></script><script src="viewer.js" defer></script></head><body>
     <svg class="optics-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
       <filter id="atlas-optics" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
         <feImage href="media/glass-normal.png" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="rim"/>
@@ -137,6 +141,17 @@ def contents():
       <h2 id="contents-title">Contents</h2><ol class="contents-list">{''.join(links)}</ol></nav>'''
 
 
+def gallery_invitation():
+    return f'''<a class="gallery-invitation" href="#field-gallery" aria-label="Explore the field gallery">
+      <span class="prints-arrival"><span class="prints-rig">
+        <span class="glass-print print-far">{img('ice.webp', loading='eager')}</span>
+        <span class="glass-print print-middle">{img('sun.webp', loading='eager')}</span>
+        <span class="glass-print print-near">{img('caribou.webp', loading='eager')}
+          <span class="print-caption">{icon('gallery')} Explore field gallery</span>
+        </span>
+      </span></span></a>'''
+
+
 def homepage():
     place = photo_by_file['aerial.webp']['location']
     intro = sections[2]['entries'][0]['answer'][0].split('. ')[0] + '.'
@@ -153,12 +168,12 @@ def homepage():
     return page('Arctic Tundra', f'''
     <section class="hero" id="overview" tabindex="-1" aria-labelledby="hero-title"><img class="hero-photo" width="1800" height="1201" src="media/aerial.webp" fetchpriority="high" alt="">
       <div class="hero-shade"></div><div class="wrapper hero-inner"><div class="hero-copy">
-        <p class="kicker light"><i></i>Climate Change Research</p><h1 id="hero-title">Arctic <em>Tundra</em></h1>
+        <p class="kicker light"><i></i>Climate Change Research</p><h1 id="hero-title"><span class="title-word">Arctic</span> <em class="title-word">Tundra</em></h1>
         <p class="hero-lede">{escape(intro)}</p><a class="hero-button" href="#chapter-1">{icon('book')}Read the research</a>
-      </div><div class="hero-location">{icon('pin')}{place}</div></div></section>
+      </div>{gallery_invitation()}<div class="hero-location">{icon('pin')}{place}</div></div></section>
     <div class="byline"><div class="wrapper byline-inner"><span class="period">Period 6</span>
       <div class="group-names">{member_names}</div></div></div>
-    {contents()}{''.join(body)}{works_cited()}''')
+    {render_carousel(photo_by_file)}{contents()}{''.join(body)}{works_cited()}''')
 
 
 # The PDF attaches citations to individual questions in the first two sections

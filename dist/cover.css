@@ -1,0 +1,158 @@
+/* Three separately lit photographic prints share one camera. The invitation is
+   one ordinary anchor, including when animation or scripting is unavailable. */
+.gallery-invitation {
+  --look-x: 0deg;
+  --look-y: 0deg;
+  --lift: 0px;
+  --scroll-pitch: 0deg;
+  --reflection: -35%;
+  position: absolute;
+  z-index: 1;
+  right: max(6.9%, 62px);
+  top: 50%;
+  width: clamp(245px, 23vw, 385px);
+  aspect-ratio: 1.38;
+  margin-top: -8px;
+  transform: translateY(-50%);
+  color: #f6fcf9;
+  perspective: 1050px;
+  perspective-origin: 48% 48%;
+  text-decoration: none;
+  border-radius: 18px;
+  -webkit-tap-highlight-color: transparent;
+}
+.gallery-invitation:focus-visible { outline-color: #dcfff0; outline-offset: 23px; }
+.prints-arrival,.prints-rig {
+  display: block;
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.prints-rig {
+  transform: translateY(var(--lift)) rotateX(calc(4deg + var(--look-y) + var(--scroll-pitch))) rotateY(calc(-14deg + var(--look-x)));
+}
+.glass-print {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 5px;
+  border: 1px solid #f1fffee6;
+  border-radius: 15px;
+  background: linear-gradient(125deg, #f3ffffe8, #9bb2b18a 36%, #e4fff0c9 76%, #789ba6b3);
+  box-shadow: inset 0 1px 2px white, inset 0 -2px 3px #0a1b275c, 0 18px 44px -12px #031b25bf, 0 4px 8px #0b273c59;
+  transform-origin: 43% 70%;
+  backface-visibility: hidden;
+  transition: transform .72s cubic-bezier(.16,.86,.24,1.06);
+}
+.glass-print img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.glass-print::after {
+  position: absolute;
+  inset: 1px;
+  content: "";
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(125deg, #fff0 20%, #f0fffa42 43%, #fff0 60%);
+  background-size: 230% 100%;
+  background-position: var(--reflection) 50%;
+}
+.print-far { transform: translate3d(29px,-42px,-104px) rotateZ(12deg) rotateY(12deg); }
+.print-middle { transform: translate3d(12px,-24px,-49px) rotateZ(4deg) rotateY(5deg); }
+.print-near { transform: translate3d(-7px,8px,14px) rotateZ(-7deg); }
+.print-near img { object-position: 56% 49%; }
+.print-caption {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  bottom: 14px;
+  left: 14px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 1px solid #ffffff9e;
+  box-shadow: inset 0 1px 1px #ffffff75, 0 2px 8px #10222624;
+  background: #142e30d1;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font: 600 .94rem/1.2 var(--sans);
+  letter-spacing: .008em;
+}
+.print-caption .icon { width: 18px; height: 18px; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .gallery-invitation:is(:hover,:focus-visible) .print-far { transform: translate3d(45px,-55px,-83px) rotateZ(21deg) rotateY(18deg); }
+  .gallery-invitation:is(:hover,:focus-visible) .print-middle { transform: translate3d(22px,-31px,-33px) rotateZ(9deg) rotateY(9deg); }
+  .gallery-invitation:is(:hover,:focus-visible) .print-near { transform: translate3d(-15px,12px,40px) rotateZ(-9deg) rotateY(-3deg); }
+}
+@media (min-width: 951px) and (prefers-reduced-motion:no-preference) {
+  .hero-copy h1 { animation: none; perspective: 760px; }
+  .hero-copy .title-word {
+    display: inline-block;
+    transform-origin: 50% 94%;
+    animation: type-arrives .92s cubic-bezier(.16,.85,.21,1) backwards;
+  }
+  .hero-copy em.title-word { animation-delay: .13s; }
+  .prints-arrival { animation: prints-arrive 1.05s .07s cubic-bezier(.12,.75,.16,1) backwards; }
+  .print-far { animation: far-unfold 1.18s .07s cubic-bezier(.17,.79,.2,1.08) backwards; }
+  .print-middle { animation: middle-unfold 1.08s .07s cubic-bezier(.17,.79,.2,1.08) backwards; }
+  .story-heading.reveal-shown h2 {
+    transform-origin: 10% 100%;
+    animation: heading-develops .8s cubic-bezier(.16,.79,.21,1) backwards;
+  }
+  @keyframes type-arrives {
+    from { transform: translate3d(0,.43em,-100px) rotateX(-42deg); opacity: .01; }
+    to { transform: none; opacity: 1; }
+  }
+  @keyframes prints-arrive {
+    from { opacity: .01; transform: translate3d(6%,-4%,-220px) rotateY(-44deg) rotateZ(13deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes far-unfold { from { transform: translate3d(-3px,2px,-10px) rotateZ(-7deg); } }
+  @keyframes middle-unfold { from { transform: translate3d(-4px,3px,-5px) rotateZ(-7deg); } }
+  @keyframes heading-develops {
+    from { transform: perspective(900px) translateY(20px) rotateX(-13deg); }
+    to { transform: none; }
+  }
+}
+@media (max-width: 950px) {
+  .gallery-invitation { position: static; display: inline-block; margin: 0 0 0 16px; width: auto; aspect-ratio: auto; transform: none; }
+  .hero-inner { display: block; padding-bottom: 68px; }
+  .prints-arrival,.prints-rig,.print-near { position: static; transform: none; }
+  .print-far,.print-middle,.print-near img,.glass-print::after { display: none; }
+  .print-near { padding: 0; border: 0; box-shadow: none; background: transparent; }
+  .print-caption { position: static; min-height: 43px; }
+  .hero-copy { margin-bottom: 12px; }
+  .gallery-invitation { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prints-rig { transform: rotateY(-12deg); }
+  .glass-print,.prints-arrival,.title-word { animation: none; transition: none; }
+}
+@media print { .gallery-invitation { display: none; } }
+
+/* Only the cover invitation uses this shared-element transition. The normal
+   chapter links and the reader's wheel continue to use native page scrolling. */
+html.opening-gallery { scroll-behavior: auto; }
+html.opening-gallery::view-transition-group(field-print) {
+  animation-duration: .72s;
+  animation-timing-function: cubic-bezier(.18,.73,.16,1);
+}
+html.opening-gallery::view-transition-image-pair(field-print) {
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 11px;
+  box-shadow: 0 20px 50px -12px #071b25a8;
+}
+html.opening-gallery::view-transition-old(field-print),
+html.opening-gallery::view-transition-new(field-print) {
+  height: 100%;
+  object-fit: cover;
+}
+html.opening-gallery::view-transition-group(root) { animation-duration: .37s; }
+@media (prefers-reduced-motion: reduce) {
+  html.opening-gallery::view-transition-group(*) { animation-duration: .001s; }
+}
